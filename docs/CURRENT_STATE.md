@@ -1,6 +1,6 @@
-# Stato corrente — SimRisorse RC107 (convalidata)
+# Stato corrente — SimRisorse RC108 (convalidata)
 
-**29/12/2026. Ultima baseline completamente confermata: RC107 (1379 test).** `validate.cmd` su Windows: compilazione senza errori né avvisi, **1379/1379 test superati** (Core 248/248, Application 619/619, Infrastructure 262/262, Desktop 250/250) e gate F1 completo superato (smoke nativo, screenshot, benchmark e audit). Baseline precedente: RC106 (1370).
+**29/12/2026. Ultima baseline completamente confermata: RC108 (1389 test).** `validate.cmd` su Windows: compilazione senza errori né avvisi, **1389/1389 test superati** (Core 248/248, Application 629/629, Infrastructure 262/262, Desktop 250/250) e gate F1 completo superato (smoke nativo, screenshot, benchmark e audit). Baseline precedente: RC107 (1379).
 
 ## A che punto siamo
 
@@ -8,11 +8,12 @@
 - **RC105:** nuovo prototipo **SQLite generation 7**, con **tabelle cittadine v15 reali e tabelle finanziarie nello stesso database**, identità e ricevute. Migrazione solo da composito autorevole; supporto a cantieri aperti. **Non diventa il salvataggio attivo** e il loader del gioco continua a utilizzare generation 6. [ADR 0116](adr/0116-prototipo-sqlite-generation7-citta-e-cantieri.md).
 - **RC106:** il bilanciamento (P2) è stato **anticipato** rispetto al salvataggio unico. Prima campagna naturale che paga davvero la Curva A: due Zecche Base in 53m–4h 15m; le rate fanno guadagnare solo 1–9 minuti. [risultati RC106](validation/RC106_CURVA_A_NATURALE.md), [ADR 0117](adr/0117-curva-a-pagata-in-campagna-naturale.md).
 - **RC107:** **Curva A attiva nella v15 giocabile** e **Industria I obbligatoria per la Zecca Base**, per decisione dell'utente. Prima Zecca simulata in 42m–2h 18m con 2 ricercatori. Salvataggi generation 6 compatibili, v14 invariata. [risultati RC107](validation/RC107_CURVA_A_ATTIVA.md), [ADR 0118](adr/0118-curva-a-attiva-e-ricerca-zecca-base-v15.md).
+- **RC108:** misurate le Zecche Grande e Avanzata (CLI `--benchmark-e4b-higher-mint`): raggiungibili con le regole attuali; per l'Avanzata servono 40–42 Magazzini. Nessuna regola di gioco cambiata. [risultati RC108](validation/RC108_ZECCHE_SUPERIORI.md).
 - Punteggio e classifica locale pianificati dopo il gameplay stabile; **classifica online tramite API soltanto alla fine**.
 
 ## Cosa ci aspetta
 
-1. **RC108:** misurare con lo stesso runner le Zecche Grande e Avanzata (Industria I/II, 30 e 100 addetti) con le regole attive, in blocco e a rate. Da lì si decide fra rate e Magazzini di livello superiore.
+1. **RC109:** decisione dell'utente sulla capienza per la Zecca Avanzata. Proposta: Magazzino Grande/Avanzato con Logistica I/II, al posto delle rate ([ADR 0119](adr/0119-misura-zecche-superiori-e-capienza.md)).
 2. Decisione dell'utente ancora aperta: rendere predefinite le squadre da 10 della Zecca (`MintTen`).
 3. Salvataggio unico generation 7 (**sospeso**): autorità, transazioni, concorrenza e recupero, solo se i cantieri a rate vengono confermati. Poi punteggio e classifica locale; in ultima fase classifica online.
 

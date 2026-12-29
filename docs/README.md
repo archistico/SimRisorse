@@ -1,6 +1,6 @@
 # Documentazione SimRisorse — indice unico
 
-**RC107 convalidata (29/12/2026):** 1379/1379 test e gate F1 completo su Windows. Curva A attiva nella v15 e Industria I richiesta per la Zecca Base: [risultati](validation/RC107_CURVA_A_ATTIVA.md). Baseline precedente RC106 (1370 test). [README principale](../README.md).
+**RC108 convalidata (29/12/2026):** 1389/1389 test e gate F1 completo su Windows. Zecche Grande e Avanzata misurate, regole di gioco invariate: [risultati](validation/RC108_ZECCHE_SUPERIORI.md). Baseline precedente RC107 (1379 test). [README principale](../README.md).
 
 | Argomento | Documento unico da consultare |
 | --- | --- |

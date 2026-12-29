@@ -39,6 +39,7 @@ public sealed record E4bCurveANaturalRun(string RegimeId, int ExtraMaterialCrews
 public static class E4bCurveANaturalBenchmark
 {
     public const string Version = "e4b-curve-a-natural-2";
+    internal const string FullOutput = "await-full-output";
     public const int DefaultHorizonSeconds = 57600;
     public const int DecisionIntervalSeconds = 60;
     public static IReadOnlyList<int> CrewCounts { get; } = [0, 1, 2, 4, 8];
@@ -94,19 +95,31 @@ public static class E4bCurveANaturalBenchmark
         if (!Enum.IsDefined(regime)) throw new ArgumentOutOfRangeException(nameof(regime));
         if (maxSeconds is < 0) throw new ArgumentOutOfRangeException(nameof(maxSeconds));
         var horizon = Math.Min(DefaultHorizonSeconds, maxSeconds ?? DefaultHorizonSeconds);
-        return new Campaign(regime, extraMaterialCrews, researchers, horizon).Run();
+        return new Campaign(new(regime, regime == E4bPaymentRegime.HistoricalAtomic
+            ? V15EconomyRules.Historical() : V15EconomyRules.Active(), extraMaterialCrews, researchers,
+            BuildSteps(extraMaterialCrews), ResearchSteps(researchers), ProductionTier.Base, false), horizon).Run();
     }
+
+    /// <summary>One declared script. FillWarehouses buys every affordable missing warehouse
+    /// in one decision instead of one per decision (RC108; RC107 results stay unchanged).</summary>
+    internal sealed record CampaignPlan(E4bPaymentRegime Regime, V15EconomyRules Economy, int Crews,
+        int Researchers, IReadOnlyList<string> Steps, IReadOnlyList<string> ResearchSteps,
+        ProductionTier MintTier, bool FillWarehouses,
+        TechnologyCatalog? Technologies = null, string? WarehouseResearch = null);
+
+    internal static E4bCurveANaturalRun Run(CampaignPlan plan, int horizon) => new Campaign(plan, horizon).Run();
 
     private sealed class Campaign
     {
         private enum Wait { None, Materials, Population, Research, Observation }
 
+        private readonly CampaignPlan _plan;
         private readonly E4bPaymentRegime _regime;
         private readonly int _crews;
         private readonly int _researchers;
         private readonly IReadOnlyList<string> _researchSteps;
         private readonly int _horizon;
-        private readonly V15BenchmarkFixture _fixture = V15BenchmarkFixture.Create();
+        private readonly V15BenchmarkFixture _fixture;
         private readonly V15EconomyRules _prices;
         private readonly IReadOnlyList<string> _steps;
         private readonly List<E4bCurveANaturalEvent> _events = [];
@@ -119,16 +132,18 @@ public static class E4bCurveANaturalBenchmark
         private string _lastWait = "";
         private bool _impossible;
 
-        public Campaign(E4bPaymentRegime regime, int crews, int researchers, int horizon)
+        public Campaign(CampaignPlan plan, int horizon)
         {
-            _regime = regime;
-            _crews = crews;
-            _researchers = researchers;
-            _researchSteps = ResearchSteps(researchers);
+            _plan = plan;
+            _fixture = V15BenchmarkFixture.Create();
+            if (plan.Technologies is { } technologies) _fixture = _fixture with { Technologies = technologies };
+            _regime = plan.Regime;
+            _crews = plan.Crews;
+            _researchers = plan.Researchers;
+            _researchSteps = plan.ResearchSteps;
             _horizon = horizon;
-            _steps = BuildSteps(crews);
-            _prices = regime == E4bPaymentRegime.HistoricalAtomic
-                ? V15EconomyRules.Historical() : V15EconomyRules.Active();
+            _steps = plan.Steps;
+            _prices = plan.Economy;
             _state = _fixture.Start with { CrewMode = V15CrewMode.MintTen };
         }
 
@@ -187,10 +202,10 @@ public static class E4bCurveANaturalBenchmark
             {
                 var action = _steps[_step];
                 if (action.StartsWith("await-", StringComparison.Ordinal)) return Wait.Observation;
-                if (action == "build-mint" && _regime == E4bPaymentRegime.CurveAInstallments)
+                if (IsMint(action) && _regime == E4bPaymentRegime.CurveAInstallments)
                 {
                     // The laboratory escrow predates the research rule: enforce it here.
-                    if (_industry is null) { _lastWait = action + ": MissingResearch"; return Wait.Research; }
+                    if (_research < _researchSteps.Count) { _lastWait = action + ": MissingResearch"; return Wait.Research; }
                     BeginFunding();
                     if (!Fund()) return Wait.Materials;
                     session = Open();
@@ -199,7 +214,7 @@ public static class E4bCurveANaturalBenchmark
                 }
                 var result = Try(session, action);
                 if (result != Wait.None) return result;
-                if (action == "build-mint") RecordMint();
+                if (IsMint(action)) RecordMint();
                 _step++;
             }
             return Wait.None;
@@ -218,7 +233,14 @@ public static class E4bCurveANaturalBenchmark
             {
                 case "InsufficientResources":
                     // A price above the store can never be saved up: expand it first.
-                    if (!Capacity().Covers(attempt.Cost)) BuildSupport(session, "warehouse");
+                    if (!Capacity().Covers(attempt.Cost) && _plan.WarehouseResearch is { } required &&
+                        !_state.CityCampaign.UnlockedTechnologyIds.Contains(required))
+                    {
+                        _lastWait = "warehouse: MissingResearch";
+                        return Wait.Research;
+                    }
+                    while (!_impossible && !Capacity().Covers(attempt.Cost) &&
+                        BuildSupport(session, "warehouse") && _plan.FillWarehouses) { }
                     return Wait.Materials;
                 case "InsufficientPencils":
                     if (session.CraftPencils(1) == PencilCraftFailure.None)
@@ -239,18 +261,19 @@ public static class E4bCurveANaturalBenchmark
             }
         }
 
-        private void BuildSupport(V15FoodIndustryCampaignSession session, string id)
+        private bool BuildSupport(V15FoodIndustryCampaignSession session, string id)
         {
             var built = session.BuildCityBuilding(id, 1);
-            if (built.Succeeded) Commit(session, "support-" + id, built.Cost);
-            else if (built.Failure != V14CivicConstructionFailure.InsufficientResources)
+            if (built.Succeeded) { Commit(session, "support-" + id, built.Cost); return true; }
+            if (built.Failure != V14CivicConstructionFailure.InsufficientResources)
                 throw new InvalidOperationException($"Unexpected support failure: {id} {built.Failure}.");
-            else if (!Capacity().Covers(built.Cost))
+            if (!Capacity().Covers(built.Cost))
             {
                 _lastWait = $"{id}: price exceeds storage";
                 if (id == "warehouse") _impossible = true;
                 else BuildSupport(session, "warehouse");
             }
+            return false;
         }
 
         private V15IndustrialProgressionBenchmark.Attempt Execute(
@@ -264,6 +287,23 @@ public static class E4bCurveANaturalBenchmark
                     return new(built.Succeeded, false, built.Failure.ToString(), built.Cost);
                 }
                 if (action == "staff-" + id) return Staff(session.AssignCityProducerWorkers(id, ProductionTier.Base, 1));
+            }
+            if (action.StartsWith("buy-tech-", StringComparison.Ordinal) &&
+                action is not ("buy-tech-estrazione-1" or "buy-tech-industria-1"))
+            {
+                var bought = session.BuyTechnology(action["buy-tech-".Length..]).ToString();
+                return new(bought == "None", false, bought, ResourceBundle.Empty);
+            }
+            if (action.Split('@') is [var verb, var tierName])
+            {
+                var tier = Enum.Parse<ProductionTier>(tierName);
+                var modules = tier switch { ProductionTier.Large => 3, ProductionTier.Advanced => 10, _ => 1 };
+                var family = verb[(verb.IndexOf('-') + 1)..];
+                if (verb.StartsWith("staff-", StringComparison.Ordinal))
+                    return Staff(session.AssignCityProducerWorkers(family, tier,
+                        modules * V15CrewRules.CrewSize(_state.CrewMode, family)));
+                var built = session.BuildCityProducer(family, tier, 1);
+                return new(built.Succeeded, false, built.Failure.ToString(), built.Cost);
             }
             if (action == "staff-both-mint-teams")
                 return Staff(session.AssignCityProducerWorkers("mint", ProductionTier.Base, 2 * V15CrewRules.MintCrewSize));
@@ -297,7 +337,7 @@ public static class E4bCurveANaturalBenchmark
         {
             var opened = E4bV15FundingShadow.Open(_prices.Baseline, _fixture.School,
                 _fixture.Technologies, _fixture.Depot, _state);
-            if (!opened.TryBeginMint(ProductionTier.Base, opened.Revision, out var begun))
+            if (!opened.TryBeginMint(_plan.MintTier, opened.Revision, out var begun))
                 throw new InvalidOperationException("The mint escrow could not be opened.");
             _funding = begun;
         }
@@ -366,9 +406,13 @@ public static class E4bCurveANaturalBenchmark
             var coins = plan.FirstSecondProduction["coins"].Units;
             if (_steps[_step] == "await-first-coins" && coins >= 3m) { _firstCoins = _elapsed; _step++; }
             else if (_steps[_step] == "await-two-mints" && coins >= 6m) { _twoMints = _elapsed; _step++; }
+            else if (_steps[_step] == FullOutput && coins >= 3m * (_plan.MintTier switch
+                { ProductionTier.Large => 3, ProductionTier.Advanced => 10, _ => 1 }))
+            { _firstCoins = _elapsed; _step++; }
             else _lastWait = _steps[_step] + ": no full output yet";
         }
 
+        private static bool IsMint(string action) => action.Split('@')[0] == "build-mint";
         private V15FoodIndustryCampaignSession Open() => new(_state, _prices.Baseline, _fixture.School,
             _fixture.Technologies, _fixture.Depot, _prices.Food, _prices.Construction);
 

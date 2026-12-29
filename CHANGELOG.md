@@ -1,3 +1,12 @@
+# RC108 — 29/12/2026 · Zecche Grande e Avanzata misurate (CONVALIDATA)
+
+- Nuovo `E4bHigherMintBenchmark` e CLI `--benchmark-e4b-higher-mint`: 60 campagne naturali fino a una Zecca Grande o Avanzata a pieno regime, con pagamento in blocco, a rate o con Magazzini superiori ipotetici.
+- Esito: entrambe raggiungibili con le regole attuali. Per la Grande le alternative cambiano poco; per l'Avanzata servono 40–42 Magazzini, circa un terzo del Legno lavorato speso.
+- Proposta, **non ancora approvata**: Magazzino Grande/Avanzato sbloccati da Logistica I/II, al posto delle rate. [Risultati](docs/validation/RC108_ZECCHE_SUPERIORI.md), [ADR 0119](docs/adr/0119-misura-zecche-superiori-e-capienza.md).
+- `validate.cmd`: **1389/1389 test** (Core 248/248, Application 629/629, Infrastructure 262/262, Desktop 250/250) e gate F1 completo superato. Regole di gioco, GUI e salvataggi invariati.
+
+---
+
 # RC107 — 29/12/2026 · Curva A attiva nella v15, Industria I per la Zecca Base (CONVALIDATA)
 
 - **Prezzi v15 cambiati (decisione dell'utente):** Curva A per tutti gli edifici acquistabili e la Scuola. Esempi: prima Zecca 3.360 Legno lavorato + 2.560 Pietra (prima 210 + 160); crescita per copia 1,08 (prima 1,15).

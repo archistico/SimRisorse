@@ -1,8 +1,10 @@
 # Registro ADR — indice unico delle decisioni
 
-**Stato corrente:** RC107 validata il 29/12/2026 con 1379 test e gate F1 completo su Windows. Per le regole correnti vedi [AUTHORITY_REGISTRY](../AUTHORITY_REGISTRY.md) e [CURRENT_STATE](../CURRENT_STATE.md). Gli ADR precedenti restano documenti storici.
+**Stato corrente:** RC108 validata il 29/12/2026 con 1389 test e gate F1 completo su Windows. Per le regole correnti vedi [AUTHORITY_REGISTRY](../AUTHORITY_REGISTRY.md) e [CURRENT_STATE](../CURRENT_STATE.md). Gli ADR precedenti restano documenti storici.
 
 ## Tutti gli ADR (dal più recente)
+
+- [ADR 0119 — Zecche superiori e capienza dei Magazzini](0119-misura-zecche-superiori-e-capienza.md)
 
 - [ADR 0118 — Curva A attiva e Industria I per la Zecca Base](0118-curva-a-attiva-e-ricerca-zecca-base-v15.md)
 

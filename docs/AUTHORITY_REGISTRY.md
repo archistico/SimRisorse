@@ -1,3 +1,5 @@
+> **RC108 — ADR 0119:** misurate le Zecche Grande e Avanzata; Magazzini superiori con Logistica I/II **proposti, non approvati**. [ADR 0119](adr/0119-misura-zecche-superiori-e-capienza.md).
+
 > **RC107 — ADR 0118:** **Curva A attiva nella v15** e **Industria I obbligatoria per la Zecca Base** (decisione dell'utente, 29/12/2026). Rate e generation 7 restano sperimentali; v14 invariata. [ADR 0118](adr/0118-curva-a-attiva-e-ricerca-zecca-base-v15.md).
 
 > **RC106 — ADR 0117:** misura della Curva A in campagna naturale; la parte «prezzi non attivi» è superata da ADR 0118. [ADR 0117](adr/0117-curva-a-pagata-in-campagna-naturale.md).
@@ -10,9 +12,9 @@
 
 > **RC102, base storica — ADR 0113:** i compositi registrati hanno un vincolo SQLite persistente che blocca gli accessi diretti ordinari allo stato, alle ricevute e al legame d'autorità. Gli archivi sperimentali mai registrati rimangono scrivibili; questo non è un meccanismo contro la manipolazione intenzionale dello schema o il cambio di host. [ADR 0113](adr/0113-fencing-obbligatorio-scritture-composito-registrato.md).
 
-# Registro unico delle decisioni — RC107
+# Registro unico delle decisioni — RC108
 
-**Baseline RC107:** 1379/1379 test e gate F1 completo confermati su Windows il 29/12/2026; baseline precedente RC106 (1370 test). La convalida non rende giocabili le funzioni sperimentali. **Dotazione Municipio v15 approvata:** 100 Carbone e 2 Matite alla creazione della nuova partita, nel normale inventario, senza refill ai caricamenti. [ADR 0105](adr/0105-riserva-carbone-municipio-avvio-v15.md).
+**Baseline RC108:** 1389/1389 test e gate F1 completo confermati su Windows il 29/12/2026; baseline precedente RC107 (1379 test). La convalida non rende giocabili le funzioni sperimentali. **Dotazione Municipio v15 approvata:** 100 Carbone e 2 Matite alla creazione della nuova partita, nel normale inventario, senza refill ai caricamenti. [ADR 0105](adr/0105-riserva-carbone-municipio-avvio-v15.md).
 
 **ADR 0106 (solo sperimentale):** il nuovo contenitore SQLite compone in un commit una copia nativa della città v15 e il deposito Curve A, con revisioni e ricevute idempotenti. È un database autonomo **non giocabile**: non autorizza il clock, la costruzione o la modifica del salvataggio normale. [ADR 0106](adr/0106-contenitore-sqlite-composito-v15-finanziamento-isolato.md).
 
