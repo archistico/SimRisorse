@@ -1,6 +1,6 @@
-> **RC105 candidata — ADR 0116:** SQLite generation 7 *sperimentale*: tabelle città, finanziamento, ricevute e identità nello stesso file; creazione solo dal ramo autorevole verificato, file finale non autorevole e non apribile nel gioco. [ADR 0116](adr/0116-prototipo-sqlite-generation7-citta-e-cantieri.md).
+> **RC105 convalidata — ADR 0116:** SQLite generation 7 *sperimentale*: tabelle città, finanziamento, ricevute e identità nello stesso file; creazione solo dal ramo autorevole verificato, file finale non autorevole e non apribile nel gioco. [ADR 0116](adr/0116-prototipo-sqlite-generation7-citta-e-cantieri.md).
 
-> **RC104 candidata — ADR 0115:** il preflight della futura migrazione verifica ramo autorevole, identità, ricevute e cantieri pendenti; non crea un salvataggio giocabile unico e non autorizza la Curva A in partita. [ADR 0115](adr/0115-preflight-migrazione-salvataggio-unico-e-conservazione-cantieri.md).
+> **RC104 convalidata con RC105 — ADR 0115:** il preflight della futura migrazione verifica ramo autorevole, identità, ricevute e cantieri pendenti; non crea un salvataggio giocabile unico e non autorizza la Curva A in partita. [ADR 0115](adr/0115-preflight-migrazione-salvataggio-unico-e-conservazione-cantieri.md).
 
 > **RC103 (fase precedente) — ADR 0114:** il composito e il registro d'autorità sperimentali conservano lo stesso `campaign_id`; backup e restore lo mantengono, una campagna indipendente non può essere promossa, e tre nuovi trigger proteggono l'identità registrata. Non è ancora un salvataggio giocabile unico. [ADR 0114](adr/0114-identita-stabile-campagna-composita-e-autorita.md).
 
@@ -8,7 +8,7 @@
 
 # Registro unico delle decisioni — RC105
 
-**Baseline RC95:** 1245 test completamente confermati. **RC96–RC105:** gate F1 non ancora convalidato. **RC105:** +15 test Infrastructure, **1360 cumulativi attesi**; nel secondo tentativo Windows del 08/11 la compilazione è riuscita e **1359/1360** test sono passati; il test RC98 sulla rimozione del prerequisito Zecca è stato corretto nel secondo hotfix e attende nuova esecuzione. **Dotazione Municipio v15 approvata:** 100 Carbone e 2 Matite alla creazione della nuova partita, nel normale inventario, senza refill ai caricamenti. [ADR 0105](adr/0105-riserva-carbone-municipio-avvio-v15.md).
+**Baseline RC105:** 1360/1360 test e gate F1 completo confermati su Windows il 29/12/2026; RC96–RC105 convalidate cumulativamente (baseline precedente RC95, 1245 test). La convalida non rende giocabili le funzioni sperimentali. **Dotazione Municipio v15 approvata:** 100 Carbone e 2 Matite alla creazione della nuova partita, nel normale inventario, senza refill ai caricamenti. [ADR 0105](adr/0105-riserva-carbone-municipio-avvio-v15.md).
 
 **ADR 0106 (solo sperimentale):** il nuovo contenitore SQLite compone in un commit una copia nativa della città v15 e il deposito Curve A, con revisioni e ricevute idempotenti. È un database autonomo **non giocabile**: non autorizza il clock, la costruzione o la modifica del salvataggio normale. [ADR 0106](adr/0106-contenitore-sqlite-composito-v15-finanziamento-isolato.md).
 

@@ -1,6 +1,6 @@
 # Documentazione SimRisorse — indice unico
 
-**RC105 candidata:** primo SQLite generation 7 sperimentale con città, cantieri e ricevute (non giocabile); 1360 test attesi. Ultima baseline confermata RC95 con 1245 test; gate Windows RC96–RC105 da verificare. [README principale](../README.md).
+**RC105 convalidata (29/12/2026):** 1360/1360 test e gate F1 completo su Windows. Include il primo SQLite generation 7 sperimentale con città, cantieri e ricevute (non giocabile). Baseline precedente RC95 (1245 test). [README principale](../README.md).
 
 | Argomento | Documento unico da consultare |
 | --- | --- |

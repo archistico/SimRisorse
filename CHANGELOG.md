@@ -1,3 +1,11 @@
+# RC105 — 29/12/2026 · Convalida Windows completa
+
+- `validate.cmd`: compilazione senza errori né avvisi, **1360/1360 test** (Core 248/248, Application 603/603, Infrastructure 262/262, Desktop 247/247) e gate F1 completo superato (smoke nativo Windows, screenshot, benchmark e audit).
+- RC105 diventa la baseline confermata al posto di RC95 (1245 test); RC96–RC105 sono convalidate cumulativamente. Le voci sottostanti descrivono lo stato al momento di ciascuna consegna.
+- Solo documentazione: nessuna modifica a codice, prezzi, GUI o salvataggi. Il prototipo generation 7 resta non giocabile.
+
+---
+
 # RC105 hotfix 2 — 08/11/2026 · Fixture Zecca / capacità fisica (CANDIDATA)
 
 - **Evidenza Windows ricevuta dopo il primo hotfix:** compilazione riuscita; Core **248/248**, Application **602/603**, Infrastructure **262/262**, Desktop **247/247**: **1359 passati su 1360**, 1 fallito. `validate.cmd`/F1 interrotti dal test `Rc98AtomicMintCompletionTests.RemovedPrerequisitePreventsCompletionWithoutRefundingOrCrediting` (`System.ArgumentException` in `E4bV15FundingShadow.Restore`). Questi numeri descrivono l'esecuzione precedente, non il nuovo hotfix.

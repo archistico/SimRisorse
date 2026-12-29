@@ -1,6 +1,6 @@
 # Registro ADR — indice unico delle decisioni
 
-**Stato corrente:** RC95 validata con 1245 test confermati. RC96–RC105 candidate, gate Windows da verificare; RC105 attende 1360 test. Per le regole correnti vedi [AUTHORITY_REGISTRY](../AUTHORITY_REGISTRY.md) e [CURRENT_STATE](../CURRENT_STATE.md). Gli ADR precedenti restano documenti storici.
+**Stato corrente:** RC105 validata il 29/12/2026 con 1360 test e gate F1 completo su Windows; RC96–RC105 convalidate cumulativamente. Per le regole correnti vedi [AUTHORITY_REGISTRY](../AUTHORITY_REGISTRY.md) e [CURRENT_STATE](../CURRENT_STATE.md). Gli ADR precedenti restano documenti storici.
 
 ## Tutti gli ADR (dal più recente)
 

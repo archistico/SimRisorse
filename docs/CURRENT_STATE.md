@@ -1,6 +1,6 @@
-# Stato corrente — SimRisorse RC105 (secondo hotfix test Zecca)
+# Stato corrente — SimRisorse RC105 (convalidata)
 
-**08/11/2026. Ultima baseline completamente confermata: RC95 (1245 test).** RC96–RC105 ancora candidate; **1360 test cumulativi attesi**. Dopo il primo hotfix di compilazione (`CS0119`, `xUnit2013`), il nuovo report Windows conferma **compilazione riuscita** e **1359/1360 test superati**: Core 248/248, Application 602/603, Infrastructure 262/262, Desktop 247/247. Un solo test Application RC98 è fallito perché modificava il checkpoint della Fonderia d'oro senza aggiornare la capacità dell'escrow. **Secondo hotfix incluso: fixture coerente e controllo negativo su capienza incoerente; nessuna riesecuzione di `validate.cmd` o F1 dopo la correzione.**
+**29/12/2026. Ultima baseline completamente confermata: RC105 (1360 test).** `validate.cmd` su Windows: compilazione senza errori né avvisi, **1360/1360 test superati** (Core 248/248, Application 603/603, Infrastructure 262/262, Desktop 247/247) e gate F1 completo superato (smoke nativo Windows, screenshot, benchmark e audit). Il secondo hotfix della fixture RC98 è quindi verificato e RC96–RC105 sono convalidate cumulativamente.
 
 ## A che punto siamo
 
@@ -10,7 +10,7 @@
 
 ## Cosa ci aspetta
 
-1. **Validazione Windows:** rieseguire ` .\validate.cmd ` sul secondo hotfix RC105; confermare **1360/1360 test** e gate F1 completo. Gli esiti precedenti sono 1359/1360, non una validazione della nuova consegna.
+1. **Validazione Windows: completata il 29/12/2026** (1360/1360 test e gate F1). Rieseguire ` .\validate.cmd ` a ogni nuovo incremento.
 2. **RC106+:** autorità nel nuovo formato, transazioni uniche di partita/cantiere/ricevuta, concorrenza, backup e ripristino resistenti alle interruzioni; solo dopo integrazione nei comandi e GUI.
 3. Bilanciamento naturale della curva A e squadre Zecca; poi punteggio e classifica locale, in ultima fase classifica online.
 

@@ -1,10 +1,10 @@
-# Roadmap unica — SimRisorse RC105 (hotfix test Zecca)
+# Roadmap unica — SimRisorse RC105 (convalidata)
 
-**Siamo qui:** RC105 candidata, **1360 test attesi**. Ultima versione completamente confermata RC95 (**1245 test**). Primo tentativo RC105: 2 errori compilazione (`CS0119`, `xUnit2013`) corretti; secondo tentativo Windows: **build riuscita, 1359/1360 test**, 1 errore nella fixture RC98 per mancato aggiornamento della capacità dopo rimozione Fonderia. Secondo hotfix corregge soltanto il test; **nuovo gate F1 ancora da verificare**.
+**Siamo qui:** RC105 convalidata il 29/12/2026 e nuova baseline: **1360/1360 test** e gate F1 completo superato (smoke nativo Windows, screenshot, benchmark e audit). Baseline precedente: RC95 (1245 test).
 
 ## P0 — Validazione e stabilità
 
-Usare solo ` .\validate.cmd ` su Windows; confermare **1360/1360**, zero errori e gate F1 completo, inclusi screenshot. Il report precedente **1359/1360** non valida il secondo hotfix. La pulizia `.local-cache` deve conservare l'ultimo run, anche se fallito. Consegnare sempre ZIP completo senza manifest SHA-256.
+**RC105: completata il 29/12/2026.** Per ogni incremento usare solo ` .\validate.cmd ` su Windows; confermare tutti i test, zero errori e gate F1 completo, inclusi screenshot. La pulizia `.local-cache` deve conservare l'ultimo run, anche se fallito. Consegnare sempre ZIP completo senza manifest SHA-256.
 
 ## P1 — Salvataggio unico e cantieri
 
