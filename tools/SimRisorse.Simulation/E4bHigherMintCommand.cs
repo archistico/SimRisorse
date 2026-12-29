@@ -5,7 +5,7 @@ using SimRisorse.Application.Benchmarks;
 namespace SimRisorse.Simulation;
 
 /// <summary>RC108: natural campaigns up to one Large or Advanced mint, comparing atomic payment,
-/// instalments and hypothetical higher warehouses. Never opens or writes a player save.</summary>
+/// laboratory instalments and the playable higher warehouses. Never opens or writes a player save.</summary>
 internal static class E4bHigherMintCommand
 {
     public static int Run(string[] args)
@@ -38,7 +38,7 @@ internal static class E4bHigherMintCommand
                 File.WriteAllText(paths[0], JsonSerializer.Serialize(new
                 {
                     E4bHigherMintBenchmark.Version,
-                    ApprovalStatus = "laboratory-comparison/instalments-and-higher-warehouses-not-playable",
+                    ApprovalStatus = "higher-warehouses-active-in-v15/instalments-not-playable",
                     Runs = runs
                 }, new JsonSerializerOptions { WriteIndented = true }));
                 File.WriteAllText(paths[1], csv);

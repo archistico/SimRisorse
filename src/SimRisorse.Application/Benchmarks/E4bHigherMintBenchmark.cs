@@ -2,27 +2,20 @@ using System.Globalization;
 using System.Text;
 using SimRisorse.Application.Scenarios;
 using SimRisorse.Core.Construction;
-using SimRisorse.Core.Content;
-using SimRisorse.Core.Economy;
 using SimRisorse.Core.Food;
-using SimRisorse.Core.Research;
-using SimRisorse.Core.Sessions;
 using Natural = SimRisorse.Application.Benchmarks.E4bCurveANaturalBenchmark;
 
 namespace SimRisorse.Application.Benchmarks;
 
 public enum E4bStorageOption
 {
-    /// <summary>The playable v15: one payment, 500-unit warehouses.</summary>
+    /// <summary>One payment, without buying Logistica: Base warehouses only.</summary>
     Atomic,
     /// <summary>Only the mint is paid through the laboratory escrow.</summary>
     Installments,
-    /// <summary>HYPOTHETICAL: warehouses of the same tier as the mint, at the ordinary
-    /// tier multipliers (x2.6 for 3x storage, x6.5 for 10x) and without research.</summary>
-    HigherWarehouses,
-    /// <summary>HYPOTHETICAL: as above, but Logistica I (and II for the Advanced tier) must be
-    /// bought first. Pessimistic: no other warehouse is built in the meantime.</summary>
-    ResearchedWarehouses
+    /// <summary>The playable v15 with Logistica I (and II for the Advanced mint): Base warehouses
+    /// until the research is complete, then the higher tiers (RC109).</summary>
+    WarehouseTiers
 }
 
 public sealed record E4bHigherMintRun(ProductionTier MintTier, E4bStorageOption Option,
@@ -31,14 +24,19 @@ public sealed record E4bHigherMintRun(ProductionTier MintTier, E4bStorageOption 
 /// <summary>
 /// RC108: unfunded campaigns up to ONE Large or Advanced mint, bought directly and
 /// running at full output, with the playable rules. Mines and smelters provide exactly
-/// the flow the mint consumes. Scripts, not optima; nothing here is playable.
+/// the flow the mint consumes. Scripts, not optima; the instalments are not playable.
 /// </summary>
 public static class E4bHigherMintBenchmark
 {
-    public const string Version = "e4b-higher-mint-1";
+    public const string Version = "e4b-higher-mint-2";
     public const int HorizonSeconds = 172800;
-    public const int Researchers = 2;
+    public const int DefaultResearchers = 2;
     public static IReadOnlyList<int> CrewCounts { get; } = [4, 8, 16];
+
+    /// <summary>Logistica competes for research points, so four researchers are measured too.</summary>
+    public static IReadOnlyList<(E4bStorageOption Option, int Researchers)> Options { get; } =
+        [(E4bStorageOption.Atomic, 2), (E4bStorageOption.Atomic, 4), (E4bStorageOption.Installments, 2),
+            (E4bStorageOption.WarehouseTiers, 2), (E4bStorageOption.WarehouseTiers, 4)];
 
     private static int Modules(ProductionTier tier) => tier switch
         { ProductionTier.Large => 3, ProductionTier.Advanced => 10, _ => 1 };
@@ -48,7 +46,8 @@ public static class E4bHigherMintBenchmark
         Enumerable.Repeat(tier, modules / Modules(tier))
             .Concat(Enumerable.Repeat(ProductionTier.Base, modules % Modules(tier)));
 
-    public static IReadOnlyList<string> BuildSteps(ProductionTier mint, ProductionTier chain, int crews)
+    public static IReadOnlyList<string> BuildSteps(ProductionTier mint, ProductionTier chain, int crews,
+        int researchers = DefaultResearchers)
     {
         Validate(mint, chain);
         var modules = Modules(mint);
@@ -62,87 +61,63 @@ public static class E4bHigherMintBenchmark
                 steps.AddRange([$"build-{family}@{tier}", $"staff-{family}@{tier}"]);
         // People arrive while the mint is being paid: provide their houses first.
         var workers = 3 * (crews + 1) + 6 + (modules == 10 ? 3 : 0) + 3 * modules +
-            V15CrewRules.MintCrewSize * modules + Researchers;
+            V15CrewRules.MintCrewSize * modules + researchers;
         steps.AddRange(Enumerable.Repeat("build-large-house", Math.Max(0, (workers - 48 + 31) / 32)));
         steps.AddRange([$"build-mint@{mint}", $"staff-mint@{mint}", Natural.FullOutput]);
         return steps;
     }
 
     public static IReadOnlyList<string> ResearchSteps(ProductionTier mint, ProductionTier chain,
-        E4bStorageOption option = E4bStorageOption.Atomic)
+        E4bStorageOption option = E4bStorageOption.Atomic, int researchers = DefaultResearchers)
     {
         Validate(mint, chain);
-        var steps = Natural.ResearchSteps(Researchers).ToList();
-        if (option == E4bStorageOption.ResearchedWarehouses)
+        var steps = Natural.ResearchSteps(researchers).ToList();
+        if (option == E4bStorageOption.WarehouseTiers)
         {
-            steps.Add("buy-tech-lavorazioni-1");
-            if (mint == ProductionTier.Advanced) steps.Add("buy-tech-lavorazioni-2");
+            steps.Add("buy-tech-logistica-1");
+            if (mint == ProductionTier.Advanced) steps.Add("buy-tech-logistica-2");
         }
         if (mint == ProductionTier.Advanced) steps.Add("buy-tech-industria-2");
         if (chain == ProductionTier.Advanced) steps.Add("buy-tech-estrazione-2");
         return steps;
     }
 
-    public static V15EconomyRules Economy(E4bStorageOption option, ProductionTier mint)
-    {
-        var active = V15EconomyRules.Active();
-        if (option is E4bStorageOption.Atomic or E4bStorageOption.Installments) return active;
-        var multiplier = mint == ProductionTier.Large
-            ? active.Construction.Tiers.LargeMultiplier : active.Construction.Tiers.AdvancedMultiplier;
-        var source = active.Baseline;
-        var catalog = new GameCatalog(source.Catalog.RulesVersion, source.Catalog.Resources,
-            source.Catalog.Buildings.Select(b => b.Id != "warehouse" ? b : b with
-            {
-                Cost = ResourceBundle.FromAmounts(b.Cost.Amounts.Select(p =>
-                    KeyValuePair.Create(p.Key, ResourceAmount.FromUnits(p.Value.Units * multiplier)))),
-                StoragePerBuilding = b.StoragePerBuilding!.Scale(Modules(mint))
-            }));
-        return active with
-        {
-            Id = "hypothetical-higher-warehouses",
-            Baseline = new GameScenario(source.Id, catalog, source.Population, source.Capacity,
-                source.InitialResources, source.InitialBuildings, source.PopulationRules, source.MilitaryRules)
-        };
-    }
 
     public static E4bHigherMintRun Run(ProductionTier mint, E4bStorageOption option,
-        ProductionTier chain, int crews, int? maxSeconds = null)
+        ProductionTier chain, int crews, int researchers = DefaultResearchers, int? maxSeconds = null)
     {
         if (!Enum.IsDefined(option)) throw new ArgumentOutOfRangeException(nameof(option));
         ArgumentOutOfRangeException.ThrowIfNegative(crews);
         if (maxSeconds is < 0) throw new ArgumentOutOfRangeException(nameof(maxSeconds));
         var run = Natural.Run(new Natural.CampaignPlan(
             option == E4bStorageOption.Installments ? E4bPaymentRegime.CurveAInstallments : E4bPaymentRegime.CurveAAtomic,
-            Economy(option, mint), crews, Researchers, BuildSteps(mint, chain, crews),
-            ResearchSteps(mint, chain, option), mint, true,
-            option == E4bStorageOption.ResearchedWarehouses ? LogisticsTree() : null,
-            option != E4bStorageOption.ResearchedWarehouses ? null
-                : mint == ProductionTier.Large ? "lavorazioni-1" : "lavorazioni-2"), Math.Min(HorizonSeconds, maxSeconds ?? HorizonSeconds));
-        return new(mint, option, chain, run.Events.Where(e => e.Action == "support-warehouse")
+            V15EconomyRules.Active(), crews, researchers, BuildSteps(mint, chain, crews, researchers),
+            ResearchSteps(mint, chain, option, researchers), mint, true), Math.Min(HorizonSeconds, maxSeconds ?? HorizonSeconds));
+        return new(mint, option, chain, run.Events.Where(e => e.Action.StartsWith("support-warehouse", StringComparison.Ordinal))
             .Sum(e => e.Paid["planks"].Units), run);
     }
 
     public static IReadOnlyList<E4bHigherMintRun> RunAll(int? maxSeconds = null)
     {
         var cases = new[] { ProductionTier.Large, ProductionTier.Advanced }.SelectMany(mint =>
-            Enum.GetValues<E4bStorageOption>().SelectMany(option =>
+            Options.SelectMany(option =>
                 Enum.GetValues<ProductionTier>().Where(chain => Modules(chain) <= Modules(mint)).SelectMany(chain =>
-                    CrewCounts.Select(crews => (mint, option, chain, crews))))).ToArray();
+                    CrewCounts.Select(crews => (mint, option.Option, chain, crews, option.Researchers))))).ToArray();
         var runs = new E4bHigherMintRun[cases.Length];
         Parallel.For(0, cases.Length, new ParallelOptions
             { MaxDegreeOfParallelism = Math.Max(1, Environment.ProcessorCount / 2) },
-            i => runs[i] = Run(cases[i].mint, cases[i].option, cases[i].chain, cases[i].crews, maxSeconds));
+            i => runs[i] = Run(cases[i].mint, cases[i].Option, cases[i].chain, cases[i].crews, cases[i].Researchers, maxSeconds));
         return runs;
     }
 
     public static string ToCsv(IEnumerable<E4bHigherMintRun> runs)
     {
         ArgumentNullException.ThrowIfNull(runs);
-        var csv = new StringBuilder("mint_tier,option,chain_tier,extra_crews,outcome,pending,last_wait,mint_built_s,full_output_s,warehouses,warehouse_planks,planks_paid,stone_paid,installments,population,large_houses,wait_materials_s,wait_population_s,wait_research_s,saturated_s\n");
+        var csv = new StringBuilder("mint_tier,option,chain_tier,extra_crews,researchers,outcome,pending,last_wait,mint_built_s,full_output_s,warehouses,warehouse_planks,planks_paid,stone_paid,installments,population,large_houses,wait_materials_s,wait_population_s,wait_research_s,saturated_s\n");
         foreach (var r in runs)
         {
             var c = r.Campaign;
-            csv.AppendLine(string.Join(",", r.MintTier, r.Option, r.ChainTier, N(c.ExtraMaterialCrews), c.Outcome,
+            csv.AppendLine(string.Join(",", r.MintTier, r.Option, r.ChainTier, N(c.ExtraMaterialCrews), N(c.Researchers), c.Outcome,
                 c.PendingAction, c.LastWait.Replace(',', ' '), N(c.FirstMintBuiltSeconds), N(c.FirstCoinsSeconds),
                 N(c.Warehouses), N(r.WarehousePlanks), N(c.PlanksPaid), N(c.StonePaid), N(c.InstallmentsPaid),
                 N(c.Population), N(c.LargeHouses), N(c.WaitingMaterialsSeconds), N(c.WaitingPopulationSeconds),
@@ -151,13 +126,6 @@ public static class E4bHigherMintBenchmark
         return csv.ToString();
     }
 
-    /// <summary>The live tree rejects technologies without an implemented effect, and Logistica has
-    /// none yet. Lavorazioni I/II stand in for it at the Logistica prices: these campaigns never
-    /// build a higher tier of their families, so buying them gives no other advantage.</summary>
-    private static TechnologyCatalog LogisticsTree() => new(TechnologyCatalog.ProposedTierTree.Technologies.Select(t =>
-        !t.Id.StartsWith("lavorazioni-", StringComparison.Ordinal) ? t : new TechnologyDefinition(t.Id, t.Name,
-            TechnologyCatalog.ProposedTierTree.Technologies.Single(l =>
-                l.Id == t.Id.Replace("lavorazioni", "logistica", StringComparison.Ordinal)).Cost, true, t.Prerequisites, t.RequiredBuildings, t.UnlockedFamilies)));
 
     private static void Validate(ProductionTier mint, ProductionTier chain)
     {

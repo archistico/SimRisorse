@@ -40,7 +40,7 @@ public static class V15CityStorage
         var pencils = baseline.Capacity["planks"].Units;
         foreach (var building in city.OtherBuildings)
         {
-            if (building.BuildingId is not ("town-hall" or "warehouse")) continue;
+            if (building.BuildingId != "town-hall" && !V15WarehouseTiers.IsWarehouse(building.BuildingId)) continue;
             var storage = baseline.Catalog.BuildingsById[building.BuildingId].StoragePerBuilding;
             pencils = checked(pencils + building.Count *
                 (storage is null ? 0m : storage["planks"].Units));

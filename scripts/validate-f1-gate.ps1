@@ -1,5 +1,5 @@
 param(
-    [int]$ExpectedTests = 1389,
+    [int]$ExpectedTests = 1400,
     [int]$StressSeconds = 120,
     [switch]$Combined24Hours,
     [string]$OfflinePackageSource = ''
@@ -24,7 +24,7 @@ $gateDirectory = Join-Path $cache ('f1-gates\' + [Guid]::NewGuid().ToString('N')
 New-Item -ItemType Directory -Path $gateDirectory -Force | Out-Null
 $reportFile = Join-Path $gateDirectory 'f1-gate.json'
 $report = [ordered]@{
-    milestone = 'RC108 / Large and Advanced mints measured, no gameplay change (RC107 confirmed 1379)'
+    milestone = 'RC109 / Higher warehouses and ten-worker mints active in v15 (RC108 confirmed 1389)'
     status = 'incomplete'
     startedUtc = $started.ToString('o')
     expectedTests = $ExpectedTests
@@ -507,12 +507,12 @@ try {
     $report.curveANatural = Join-Path $naturalDirectory 'e4b-curve-a-natural.json'
     Assert-Condition (Test-Path -LiteralPath $report.curveANatural) 'RC106 evidence JSON missing.'
 
-    # RC108: Large/Advanced mints with one payment, instalments or hypothetical higher
-    # warehouses. All 60 cases must complete; times are evidence, not requirements.
+    # RC108-RC109: Large/Advanced mints with Base warehouses, instalments or the playable higher
+    # warehouses. All 75 cases must complete; times are evidence, not requirements.
     $higherDirectory = Join-Path $gateDirectory 'rc108-higher-mint'
     $higherRows = @(& dotnet $simulation --benchmark-e4b-higher-mint --output $higherDirectory | ConvertFrom-Csv)
     Assert-Condition ($LASTEXITCODE -eq 0) 'RC108 higher mint CLI failed.'
-    Assert-Condition ($higherRows.Count -eq 60 -and
+    Assert-Condition ($higherRows.Count -eq 75 -and
         @($higherRows | Where-Object { $_.outcome -ne 'pass' }).Count -eq 0) `
         'RC108 higher mint campaigns did not all complete.'
     $report.higherMint = Join-Path $higherDirectory 'e4b-higher-mint.json'

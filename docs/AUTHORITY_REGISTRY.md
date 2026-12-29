@@ -1,4 +1,6 @@
-> **RC108 — ADR 0119:** misurate le Zecche Grande e Avanzata; Magazzini superiori con Logistica I/II **proposti, non approvati**. [ADR 0119](adr/0119-misura-zecche-superiori-e-capienza.md).
+> **RC109 — ADR 0120:** nella v15 **Magazzini Grande e Avanzato** con Logistica I/II e **squadre da 10 per la Zecca nelle nuove partite** (decisione dell'utente, 29/12/2026). Rate fuori dal gioco. [ADR 0120](adr/0120-magazzini-superiori-e-squadre-da-dieci-v15.md).
+
+> **RC108 — ADR 0119:** misurate le Zecche Grande e Avanzata; la proposta dei Magazzini superiori è stata approvata con ADR 0120. [ADR 0119](adr/0119-misura-zecche-superiori-e-capienza.md).
 
 > **RC107 — ADR 0118:** **Curva A attiva nella v15** e **Industria I obbligatoria per la Zecca Base** (decisione dell'utente, 29/12/2026). Rate e generation 7 restano sperimentali; v14 invariata. [ADR 0118](adr/0118-curva-a-attiva-e-ricerca-zecca-base-v15.md).
 
@@ -12,9 +14,9 @@
 
 > **RC102, base storica — ADR 0113:** i compositi registrati hanno un vincolo SQLite persistente che blocca gli accessi diretti ordinari allo stato, alle ricevute e al legame d'autorità. Gli archivi sperimentali mai registrati rimangono scrivibili; questo non è un meccanismo contro la manipolazione intenzionale dello schema o il cambio di host. [ADR 0113](adr/0113-fencing-obbligatorio-scritture-composito-registrato.md).
 
-# Registro unico delle decisioni — RC108
+# Registro unico delle decisioni — RC109
 
-**Baseline RC108:** 1389/1389 test e gate F1 completo confermati su Windows il 29/12/2026; baseline precedente RC107 (1379 test). La convalida non rende giocabili le funzioni sperimentali. **Dotazione Municipio v15 approvata:** 100 Carbone e 2 Matite alla creazione della nuova partita, nel normale inventario, senza refill ai caricamenti. [ADR 0105](adr/0105-riserva-carbone-municipio-avvio-v15.md).
+**Baseline RC109:** 1400/1400 test e gate F1 completo confermati su Windows il 29/12/2026; baseline precedente RC108 (1389 test). La convalida non rende giocabili le funzioni sperimentali. **Dotazione Municipio v15 approvata:** 100 Carbone e 2 Matite alla creazione della nuova partita, nel normale inventario, senza refill ai caricamenti. [ADR 0105](adr/0105-riserva-carbone-municipio-avvio-v15.md).
 
 **ADR 0106 (solo sperimentale):** il nuovo contenitore SQLite compone in un commit una copia nativa della città v15 e il deposito Curve A, con revisioni e ricevute idempotenti. È un database autonomo **non giocabile**: non autorizza il clock, la costruzione o la modifica del salvataggio normale. [ADR 0106](adr/0106-contenitore-sqlite-composito-v15-finanziamento-isolato.md).
 
@@ -46,7 +48,8 @@
 | Prove industriali | Forgia/Zecca: uno `pass` del benchmark richiede ricevute dei comandi, ricerche pagate e output positivo osservato dal clock; un timeout non prova un softlock | [ADR 0096](adr/0096-audit-filiera-industriale-ricevute-clock-v15.md) |
 | Alimentazione | Cibo pronto solo dal Deposito. **Alimentazione I** sblocca Deposito alimentare **Grande** (3 posti e 3× capacità); **Alimentazione II** sblocca Deposito **Avanzato** (10 posti e 10× capacità). Tier autonomi v15, costi progressivi normali, personale e stoccaggio riconciliati | [ADR 0099](adr/0099-tecnologie-e-depositi-alimentari-per-tier.md) |
 | Popolazione | Ogni nuova casa accelera gli arrivi, moltiplicatore fino a ×20; lavoratori, studenti e militari non duplicati | [ADR 0013](adr/0013-accelerated-housing-and-fractional-growth.md) e HF04 in `CHANGELOG.md` |
-| Zecca | **10 lavoratori per modulo** come obiettivo approvato; implementazione `MintTen` nella v15 ancora opt-in e distinta dal default | [ADR 0089](adr/0089-attivazione-opt-in-squadre-zecca-v15-versionata.md) |
+| Zecca | **10 lavoratori per modulo, predefiniti nelle nuove partite v15**; le partite già salvate mantengono la regola con cui sono nate | [ADR 0120](adr/0120-magazzini-superiori-e-squadre-da-dieci-v15.md) |
+| Magazzini v15 | Grande: 3× capienza, 2,6× prezzo, **Logistica I**. Avanzato: 10×, 6,5×, **Logistica I e II**. Senza addetti, prezzo progressivo condiviso | [ADR 0120](adr/0120-magazzini-superiori-e-squadre-da-dieci-v15.md) |
 | Economia v15 | **Curva A attiva:** crescita per copia 1,08; Grande ×2,6, Avanzato ×6,5; prezzo iniziale ×1/×2/×4/×8/×16 secondo la fase della filiera; **Zecca Base solo dopo Industria I**. Prezzi storici solo in v14 e nei benchmark pubblicati | [ADR 0118](adr/0118-curva-a-attiva-e-ricerca-zecca-base-v15.md) |
 | Preflight RC89 | Verificare prima/seconda Zecca, capacità iniziale, percorso Magazzini e rate teoriche **prima** di cambiare il prezzo attivo; primo Base come riferimento 100–1000; ogni tempo importato RC88 misura solo i prezzi correnti | [ADR 0097](adr/0097-verifica-pre-attivazione-costi-zecca-e-capienza.md) |
 | RC98: completamento sandbox | Solo nel contenitore composito sperimentale, una Zecca completamente finanziata diventa un edificio del checkpoint laboratorio; saldo `Committed`, ricevute, tier, contatore e capienza sincronizzati senza doppia spesa. Non è attivo in partita. | [ADR 0109](adr/0109-completamento-atomico-zecca-finanziata-in-sandbox.md) |
@@ -58,7 +61,7 @@
 
 ## Decisioni NON approvate o ancora da misurare
 
-Curve di costo B e C (la A è approvata, ADR 0118); moduli multipli/quantità di personale degli altri edifici avanzati; pagamenti frazionati nel gameplay; costi dei magazzini e limiti di capienza per la progressione avanzata; attivazione predefinita `MintTen`; durata della campagna completa. Le analisi RC78–RC89 non equivalgono ad approvazione numerica; il preflight RC89 è un criterio di revisione della capienza, non un assenso alle curve B e C.
+Curve di costo B e C (la A è approvata, ADR 0118); moduli multipli/quantità di personale degli altri edifici avanzati; consumo delle Monete; durata della campagna completa. Le analisi RC78–RC89 non equivalgono ad approvazione numerica; il preflight RC89 è un criterio di revisione della capienza, non un assenso alle curve B e C.
 
 ## Punteggio e classifiche (pianificato)
 

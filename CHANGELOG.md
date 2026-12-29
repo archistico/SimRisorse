@@ -1,3 +1,13 @@
+# RC109 — 29/12/2026 · Magazzini superiori e squadre da 10 nella v15 (CONVALIDATA)
+
+- **Magazzino Grande** (1.500 unità per risorsa, Logistica I) e **Magazzino Avanzato** (5.000 unità, Logistica I e II), senza addetti e con prezzo progressivo condiviso fra i tre livelli.
+- **Nuove colonie v15: 10 addetti per Zecca Base**, 30 per la Grande, 100 per l'Avanzata. Le partite già salvate mantengono la propria regola.
+- Salvataggi generation 6 precedenti compatibili; v14 invariata. Le rate non entrano nel gioco.
+- Dettaglio edificio: posti e flussi della Zecca riferiti alla squadra da 10; capienza e ricerca richiesta per i Magazzini.
+- `validate.cmd`: **1400/1400 test** (Core 248/248, Application 636/636, Infrastructure 262/262, Desktop 254/254) e gate F1 completo superato. [Risultati](docs/validation/RC109_MAGAZZINI_SUPERIORI.md), [ADR 0120](docs/adr/0120-magazzini-superiori-e-squadre-da-dieci-v15.md).
+
+---
+
 # RC108 — 29/12/2026 · Zecche Grande e Avanzata misurate (CONVALIDATA)
 
 - Nuovo `E4bHigherMintBenchmark` e CLI `--benchmark-e4b-higher-mint`: 60 campagne naturali fino a una Zecca Grande o Avanzata a pieno regime, con pagamento in blocco, a rate o con Magazzini superiori ipotetici.

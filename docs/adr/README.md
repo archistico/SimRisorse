@@ -1,8 +1,10 @@
 # Registro ADR — indice unico delle decisioni
 
-**Stato corrente:** RC108 validata il 29/12/2026 con 1389 test e gate F1 completo su Windows. Per le regole correnti vedi [AUTHORITY_REGISTRY](../AUTHORITY_REGISTRY.md) e [CURRENT_STATE](../CURRENT_STATE.md). Gli ADR precedenti restano documenti storici.
+**Stato corrente:** RC109 validata il 29/12/2026 con 1400 test e gate F1 completo su Windows. Per le regole correnti vedi [AUTHORITY_REGISTRY](../AUTHORITY_REGISTRY.md) e [CURRENT_STATE](../CURRENT_STATE.md). Gli ADR precedenti restano documenti storici.
 
 ## Tutti gli ADR (dal più recente)
+
+- [ADR 0120 — Magazzini superiori e squadre da 10 nella v15](0120-magazzini-superiori-e-squadre-da-dieci-v15.md)
 
 - [ADR 0119 — Zecche superiori e capienza dei Magazzini](0119-misura-zecche-superiori-e-capienza.md)
 

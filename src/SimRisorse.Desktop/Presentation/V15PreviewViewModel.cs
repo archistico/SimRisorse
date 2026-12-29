@@ -136,7 +136,7 @@ public sealed partial class V15PreviewViewModel : ObservableObject
         var economy = V15EconomyRules.Active();
         var school = new SchoolResearchRules("food", ResourceAmount.FromUnits(10m),
             120, 1, 2, 100, pencilsPerStudent: 2);
-        var technologies = TechnologyCatalog.ProposedTierTree;
+        var technologies = economy.Technologies;
         // Development candidate rates, shared by UI and the single unified clock.
         var depot = UnifiedFoodInputs.CreatePolicy([
             new("fish", U(1m), U(1m), 0), new("meat", U(1m), U(1m), 1),
@@ -157,7 +157,8 @@ public sealed partial class V15PreviewViewModel : ObservableObject
     private V15FoodIndustryCampaignSession FreshSession()
     {
         var checkpoint = V15FoodCampaignCheckpoints.NewCampaign(
-            _baseline, _school, _technologies, _depot);
+            _baseline, _school, _technologies, _depot) with
+            { CrewMode = V15CrewMode.MintTen };
         return new(checkpoint, _baseline, _school, _technologies, _depot, _foodCatalog, _constructionRules);
     }
 
@@ -281,8 +282,18 @@ public sealed partial class V15PreviewViewModel : ObservableObject
             return TechnologyPresentation.BuildingUnlocks(benefit.LargeFamilies, benefit.AdvancedFamilies,
                 id => id == "food-depot" ? "Deposito alimentare" :
                     _baseline.Catalog.BuildingsById.TryGetValue(id, out var building) ? building.Name : id,
-                extraLarge: SelectedTechnology.Id == "alimentazione-1" ? "food-depot" : null,
-                extraAdvanced: SelectedTechnology.Id == "alimentazione-2" ? "food-depot" : null,
+                extraLarge: SelectedTechnology.Id switch
+                {
+                    "alimentazione-1" => "food-depot",
+                    V15WarehouseTiers.LargeTechnology => V15WarehouseTiers.BaseId,
+                    _ => null
+                },
+                extraAdvanced: SelectedTechnology.Id switch
+                {
+                    "alimentazione-2" => "food-depot",
+                    V15WarehouseTiers.AdvancedTechnology => V15WarehouseTiers.BaseId,
+                    _ => null
+                },
                 baseFamilies: baseFamilies);
         }
     }
@@ -703,7 +714,7 @@ public sealed class V15BuildingRow(V15BuildingEntry initial) : ObservableObject
     public string Id => _entry.Id;
     public string SourceId => _entry.SourceId;
     public string GlyphKey => FoodIndustrySites.DepotTierIds.Contains(_entry.SourceId)
-        ? "food-depot" : _entry.SourceId;
+        ? "food-depot" : V15WarehouseTiers.IsWarehouse(_entry.SourceId) ? V15WarehouseTiers.BaseId : _entry.SourceId;
     public string Name => _entry.Name;
     public V15BuildingKind Kind => _entry.Kind;
     public ProductionTier? Tier => _entry.Tier;
@@ -715,6 +726,7 @@ public sealed class V15BuildingRow(V15BuildingEntry initial) : ObservableObject
         (_entry.Kind == V15BuildingKind.Producer ? _entry.CrewSize : 1);
     public string Workforce => $"{Workers} / {Workplaces} addetti";
     public string Staff => Kind is V15BuildingKind.Producer or V15BuildingKind.FoodIndustry ? $"{Workers} / {Workplaces}" : "—";
+    public int CrewSize => _entry.CrewSize;
     public bool IsFixed => _fixed;
     public double RowOpacity => Unlocked || IsFixed ? 1d : 0.48d;
     public bool HasCost => !IsFixed;

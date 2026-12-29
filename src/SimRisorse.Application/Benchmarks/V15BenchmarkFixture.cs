@@ -12,6 +12,13 @@ public sealed record V15BenchmarkFixture(GameScenario Baseline, SchoolResearchRu
     TechnologyCatalog Technologies, FoodConversionPolicy Depot, MeatChainPolicy Meat,
     HorticulturePolicy Crops, V15FoodCampaignCheckpoint Start)
 {
+    /// <summary>The same start under another set of rules; new building rows begin at zero.</summary>
+    public V15BenchmarkFixture With(V15EconomyRules economy) => this with
+    {
+        Baseline = economy.Baseline, Technologies = economy.Technologies,
+        Start = Start with { CityCampaign = V15WarehouseTiers.WithMissingRows(Start.CityCampaign, economy.Baseline.Catalog) }
+    };
+
     public static V15BenchmarkFixture Create()
     {
         static ResourceAmount U(decimal units) => ResourceAmount.FromUnits(units);

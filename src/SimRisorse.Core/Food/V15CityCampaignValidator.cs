@@ -98,6 +98,8 @@ public static class V15CityCampaignValidator
                 state.Count < 0 || state.AssignedWorkers < 0 ||
                 state.AssignedWorkers > (long)state.Count * definition.WorkplacesPerBuilding)
                 throw new ArgumentException("Unknown, duplicated or invalid v15 civic building.", nameof(city));
+            if (state.Count > 0 && !V15WarehouseTiers.IsUnlocked(state.BuildingId, city.UnlockedTechnologyIds))
+                throw new ArgumentException("A higher warehouse lacks research.", nameof(city));
             if (definition.IsScenarioFixed &&
                 state != baseline.InitialBuildings.Single(b => b.BuildingId == state.BuildingId))
                 throw new ArgumentException("The starting Municipio cannot be modified.", nameof(city));

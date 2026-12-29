@@ -63,6 +63,8 @@ public sealed partial class V15FoodIndustryCampaignSession
             return Fail(V14CivicConstructionFailure.TieredBuilding);
         if (definition.Prerequisites.Any(id => !HasPrerequisite(id)))
             return Fail(V14CivicConstructionFailure.MissingPrerequisite);
+        if (!V15WarehouseTiers.IsUnlocked(buildingId, _current.CityCampaign.UnlockedTechnologyIds))
+            return Fail(V14CivicConstructionFailure.MissingResearch);
         var city = _current.CityCampaign;
         try
         {
@@ -80,7 +82,8 @@ public sealed partial class V15FoodIndustryCampaignSession
             if (definition.StoragePerBuilding is { } storage)
                 _ = V15CityStorage.Calculate(_baseline, city) + storage.Scale(quantity);
             var cost = ProgressiveConstructionPricing.QuoteNewBuildings(definition.Cost, 1m,
-                _rules.Tiers.GrowthFactor, history.Acquired, quantity);
+                _rules.Tiers.GrowthFactor,
+                V15WarehouseTiers.Acquired(city.PurchaseCounters, buildingId), quantity);
             if (!city.Resources.Covers(cost))
                 return Fail(V14CivicConstructionFailure.InsufficientResources, cost);
             CommitCity(city with

@@ -33,7 +33,7 @@ public sealed class Rc90TechnologyUnlockPresentationTests
     public void DeferredTechnologiesAreNotAdvertisedAsHavingWorkingUnlocks()
     {
         var vm = Fresh();
-        vm.SelectedTechnology = vm.Technologies.Single(t => t.Id == "logistica-1");
+        vm.SelectedTechnology = vm.Technologies.Single(t => t.Id == "navigazione-1");
         Assert.Contains("non ancora implementata", vm.SelectedTechnologySummary);
         Assert.Empty(vm.SelectedTechnologyUnlocks);
         Assert.False(vm.HasSelectedTechnologyUnlocks);

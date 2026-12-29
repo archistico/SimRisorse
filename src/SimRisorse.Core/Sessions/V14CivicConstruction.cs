@@ -16,7 +16,9 @@ public enum V14CivicConstructionFailure
     TieredBuilding,
     MissingPrerequisite,
     InsufficientResources,
-    NumericLimit
+    NumericLimit,
+    /// <summary>Only v15 buildings can require research (RC109 warehouses).</summary>
+    MissingResearch
 }
 
 public sealed record V14CivicConstructionResult(V14CivicConstructionFailure Failure, ResourceBundle Cost)

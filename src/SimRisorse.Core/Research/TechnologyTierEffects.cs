@@ -46,7 +46,8 @@ public static class TechnologyTierEffects
     }
 
     public static void ValidateCatalog(TechnologyCatalog catalog,
-        IEnumerable<TieredProductionFamily> families)
+        IEnumerable<TieredProductionFamily> families,
+        IReadOnlyDictionary<string, string>? otherEffects = null)
     {
         ArgumentNullException.ThrowIfNull(catalog);
         ArgumentNullException.ThrowIfNull(families);
@@ -77,14 +78,16 @@ public static class TechnologyTierEffects
 
         foreach (var technology in catalog.Technologies)
         {
-            var actual = ForTechnology(technology.Id, allFamilies);
+            var effects = ForTechnology(technology.Id, allFamilies).FamilyIds;
+            if (otherEffects is not null && otherEffects.TryGetValue(technology.Id, out var other))
+                effects = effects.Add(other);
             if (technology.Available)
             {
-                if (!actual.HasEffect ||
-                    !actual.FamilyIds.SetEquals(technology.UnlockedFamilies))
+                if (effects.IsEmpty ||
+                    !effects.SetEquals(technology.UnlockedFamilies))
                     throw new ArgumentException($"Purchasable technology {technology.Id} has no matching implemented tier benefit.", nameof(catalog));
             }
-            else if (actual.HasEffect)
+            else if (!effects.IsEmpty)
                 throw new ArgumentException($"Unavailable technology {technology.Id} is required by an implemented tier.", nameof(catalog));
         }
     }

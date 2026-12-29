@@ -104,8 +104,7 @@ public static class E4bCurveANaturalBenchmark
     /// in one decision instead of one per decision (RC108; RC107 results stay unchanged).</summary>
     internal sealed record CampaignPlan(E4bPaymentRegime Regime, V15EconomyRules Economy, int Crews,
         int Researchers, IReadOnlyList<string> Steps, IReadOnlyList<string> ResearchSteps,
-        ProductionTier MintTier, bool FillWarehouses,
-        TechnologyCatalog? Technologies = null, string? WarehouseResearch = null);
+        ProductionTier MintTier, bool FillWarehouses);
 
     internal static E4bCurveANaturalRun Run(CampaignPlan plan, int horizon) => new Campaign(plan, horizon).Run();
 
@@ -135,8 +134,7 @@ public static class E4bCurveANaturalBenchmark
         public Campaign(CampaignPlan plan, int horizon)
         {
             _plan = plan;
-            _fixture = V15BenchmarkFixture.Create();
-            if (plan.Technologies is { } technologies) _fixture = _fixture with { Technologies = technologies };
+            _fixture = V15BenchmarkFixture.Create().With(plan.Economy);
             _regime = plan.Regime;
             _crews = plan.Crews;
             _researchers = plan.Researchers;
@@ -167,7 +165,7 @@ public static class E4bCurveANaturalBenchmark
                 _step == _steps.Count ? "pass" : _impossible ? "blocked" : "timeout",
                 _step < _steps.Count ? _steps[_step] : "", _step == _steps.Count ? "" : _lastWait,
                 _extraction, _industry, _firstMint, _firstCoins, _secondMint, _twoMints,
-                Count("warehouse"), _warehousesAtFirstMint, Count("small-house"), Count("large-house"),
+                Warehouses(), _warehousesAtFirstMint, Count("small-house"), Count("large-house"),
                 city.Population, _paid["planks"].Units, _paid["stone"].Units, _installments,
                 _waitMaterials, _waitPopulation, _waitResearch, _saturated, _events);
         }
@@ -233,14 +231,8 @@ public static class E4bCurveANaturalBenchmark
             {
                 case "InsufficientResources":
                     // A price above the store can never be saved up: expand it first.
-                    if (!Capacity().Covers(attempt.Cost) && _plan.WarehouseResearch is { } required &&
-                        !_state.CityCampaign.UnlockedTechnologyIds.Contains(required))
-                    {
-                        _lastWait = "warehouse: MissingResearch";
-                        return Wait.Research;
-                    }
                     while (!_impossible && !Capacity().Covers(attempt.Cost) &&
-                        BuildSupport(session, "warehouse") && _plan.FillWarehouses) { }
+                        BuildSupport(session, WarehouseFor(attempt.Cost)) && _plan.FillWarehouses) { }
                     return Wait.Materials;
                 case "InsufficientPencils":
                     if (session.CraftPencils(1) == PencilCraftFailure.None)
@@ -270,8 +262,8 @@ public static class E4bCurveANaturalBenchmark
             if (!Capacity().Covers(built.Cost))
             {
                 _lastWait = $"{id}: price exceeds storage";
-                if (id == "warehouse") _impossible = true;
-                else BuildSupport(session, "warehouse");
+                if (V15WarehouseTiers.IsWarehouse(id)) _impossible = true;
+                else BuildSupport(session, WarehouseFor(built.Cost));
             }
             return false;
         }
@@ -328,7 +320,7 @@ public static class E4bCurveANaturalBenchmark
             if (_mints == 1)
             {
                 _firstMint = _elapsed;
-                _warehousesAtFirstMint = Count("warehouse");
+                _warehousesAtFirstMint = Warehouses();
             }
             else _secondMint = _elapsed;
         }
@@ -418,6 +410,25 @@ public static class E4bCurveANaturalBenchmark
 
         private ResourceBundle Capacity() => V15CityStorage.Calculate(_prices.Baseline, _state.CityCampaign);
         private int Count(string id) => _state.CityCampaign.OtherBuildings.Single(b => b.BuildingId == id).Count;
+        private int Warehouses() => _state.CityCampaign.OtherBuildings
+            .Where(b => V15WarehouseTiers.IsWarehouse(b.BuildingId)).Sum(b => b.Count);
+
+        /// <summary>The smallest unlocked warehouse that covers the shortage, or the largest one
+        /// the present store can pay for.</summary>
+        private string WarehouseFor(ResourceBundle price)
+        {
+            var capacity = Capacity();
+            var shortage = price.Amounts.Max(p => p.Value.Milliunits - capacity[p.Key].Milliunits);
+            var city = _state.CityCampaign;
+            var options = _prices.Baseline.Catalog.Buildings.Where(b => V15WarehouseTiers.IsWarehouse(b.Id) &&
+                    V15WarehouseTiers.IsUnlocked(b.Id, city.UnlockedTechnologyIds) &&
+                    capacity.Covers(ProgressiveConstructionPricing.QuoteNewBuildings(b.Cost, 1m,
+                        _prices.Construction.Tiers.GrowthFactor, V15WarehouseTiers.Acquired(city.PurchaseCounters, b.Id), 1)))
+                .OrderBy(b => b.StoragePerBuilding!["planks"].Milliunits).ToArray();
+            return options.Length == 0 ? V15WarehouseTiers.BaseId
+                : (options.FirstOrDefault(b => b.StoragePerBuilding!["planks"].Milliunits >= shortage) ?? options[^1]).Id;
+        }
+
         private bool Staffed(string family) => _state.CityCampaign.ProductiveFamilies
             .Any(f => f.FamilyId == family && f.Base.AssignedWorkers > 0);
         private long Housing() => _state.CityCampaign.OtherBuildings.Sum(b =>

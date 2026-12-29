@@ -39,7 +39,7 @@ public sealed class Rc106CurveANaturalTests
     [Fact]
     public void ExplicitCurveAIsChargedByTheRealSession()
     {
-        var fx = V15BenchmarkFixture.Create();
+        var fx = V15BenchmarkFixture.Create().With(V15EconomyRules.Active());
         var prices = V15EconomyRules.Active();
         var session = new V15FoodIndustryCampaignSession(fx.Start, prices.Baseline,
             fx.School, fx.Technologies, fx.Depot, prices.Food, prices.Construction);
@@ -66,7 +66,8 @@ public sealed class Rc106CurveANaturalTests
             Assert.Equal(original, priced with { Cost = original.Cost, Prerequisites = original.Prerequisites });
         }
         Assert.Equal(fx.Baseline.InitialResources, prices.Baseline.InitialResources);
-        Assert.Equal(fx.Baseline.InitialBuildings.AsEnumerable(), prices.Baseline.InitialBuildings.AsEnumerable());
+        Assert.Equal(fx.Baseline.InitialBuildings.AsEnumerable(), prices.Baseline.InitialBuildings
+            .Where(b => !V15WarehouseTiers.HigherIds.Contains(b.BuildingId)));
     }
 
     [Theory]
@@ -139,7 +140,8 @@ public sealed class Rc106CurveANaturalTests
         var study = new E4bEconomicCurveStudy();
         var curve = E4bEconomicCurveStudy.Curves.Single(c => c.Id == "A");
         foreach (var building in active.Baseline.Catalog.Buildings
-            .Where(b => !b.IsScenarioFixed && b.Id != V15LegacyProducerAdapter.RetiredFamilyId))
+            .Where(b => !b.IsScenarioFixed && b.Id != V15LegacyProducerAdapter.RetiredFamilyId &&
+                !V15WarehouseTiers.HigherIds.Contains(b.Id)))
             Assert.Equal(study.EntryCost(curve, building.Id), building.Cost);
         foreach (var site in active.Food.Sites)
             Assert.Equal(study.EntryCost(curve, site.Id), site.BaseCost);
@@ -164,7 +166,7 @@ public sealed class Rc106CurveANaturalTests
     [InlineData(true, V14TierActionFailure.InsufficientResources)]
     public void MintPurchaseIsGatedByResearchBeforeMaterials(bool researched, V14TierActionFailure expected)
     {
-        var fx = V15BenchmarkFixture.Create();
+        var fx = V15BenchmarkFixture.Create().With(V15EconomyRules.Active());
         var active = V15EconomyRules.Active();
         var city = fx.Start.CityCampaign;
         var start = fx.Start with

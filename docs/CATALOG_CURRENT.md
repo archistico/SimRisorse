@@ -27,7 +27,7 @@ Risorse tradizionali: Tronchi (`logs`), Legno lavorato (`planks`), Pietra (`ston
 
 ## Economia v15 (RC107)
 
-La v15 usa la **Curva A** ([ADR 0118](adr/0118-curva-a-attiva-e-ricerca-zecca-base-v15.md)): prima Zecca 3.360 Legno lavorato + 2.560 Pietra, **solo dopo Industria I**; primo Tagliapietre 30 + 10; Scuola 240 + 160; crescita per copia `1,08`; tier `1 / 2,6 / 6,5`; personale per tier `1 / 3 / 10`. Fonte esatta: `src/SimRisorse.Application/Scenarios/V15EconomyRules.cs`. La v14 conserva i prezzi storici (Zecca 210 + 160, crescita `1,15`). I 10 addetti minimi per Zecca (`MintTen`) sono ancora facoltativi.
+La v15 usa la **Curva A** ([ADR 0118](adr/0118-curva-a-attiva-e-ricerca-zecca-base-v15.md)): prima Zecca 3.360 Legno lavorato + 2.560 Pietra, **solo dopo Industria I**; primo Tagliapietre 30 + 10; Scuola 240 + 160; crescita per copia `1,08`; tier `1 / 2,6 / 6,5`; personale per tier `1 / 3 / 10`. Fonte esatta: `src/SimRisorse.Application/Scenarios/V15EconomyRules.cs`. La v14 conserva i prezzi storici (Zecca 210 + 160, crescita `1,15`). Zecca: squadre da 10 addetti nelle nuove partite v15. **Magazzini v15:** Base 500 unità (100 + 60), Grande 1.500 (260 + 156, Logistica I), Avanzato 5.000 (650 + 390, Logistica I e II), senza addetti ([ADR 0120](adr/0120-magazzini-superiori-e-squadre-da-dieci-v15.md)).
 
 ## Non ancora nel gioco
 

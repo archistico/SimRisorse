@@ -92,16 +92,23 @@ public sealed partial class V15PreviewViewModel
         var definition = _baseline.Catalog.BuildingsById[row.SourceId];
         if (BuildingIsFixed(row)) return "Centro iniziale della colonia. Non può essere costruito nuovamente.";
         if (row.Kind == V15BuildingKind.Producer)
-            return $"{row.Name}. {row.Tier switch { ProductionTier.Large => 3, ProductionTier.Advanced => 10, _ => 1 }} posti per edificio; ogni addetto segue la ricetta della famiglia.";
+            return $"{row.Name}. {row.Tier switch { ProductionTier.Large => 3, ProductionTier.Advanced => 10, _ => 1 } * row.CrewSize} posti per edificio; " +
+                (row.CrewSize > 1 ? $"lavora solo con squadre complete da {row.CrewSize} addetti."
+                    : "ogni addetto segue la ricetta della famiglia.");
         if (definition.HousingPerBuilding > 0)
             return $"Aggiunge {definition.HousingPerBuilding} posti abitativi per struttura.";
+        if (V15WarehouseTiers.IsWarehouse(row.SourceId))
+            return $"Aumenta di {definition.StoragePerBuilding!["planks"].Units.ToString("#,0", Italian)} unità la capacità di ogni risorsa. Nessun addetto richiesto.";
         return "Edificio civile della colonia.";
     }
+
+    private static string FlowSuffix(V15BuildingRow row) =>
+        row.CrewSize > 1 ? $" /s ogni {row.CrewSize} addetti" : " /s";
 
     private IReadOnlyList<ResourceDetailLine> BuildingOutputLines(V15BuildingRow row)
     {
         if (row.Kind == V15BuildingKind.Producer)
-            return Lines(_baseline.Catalog.BuildingsById[row.SourceId].Recipe!.Output, " /s");
+            return Lines(_baseline.Catalog.BuildingsById[row.SourceId].Recipe!.Output, FlowSuffix(row));
         if (row.Kind != V15BuildingKind.FoodIndustry) return [];
         return row.SourceId switch
         {
@@ -120,7 +127,7 @@ public sealed partial class V15PreviewViewModel
     private IReadOnlyList<ResourceDetailLine> BuildingInputLines(V15BuildingRow row)
     {
         if (row.Kind == V15BuildingKind.Producer)
-            return Lines(_baseline.Catalog.BuildingsById[row.SourceId].Recipe!.Input, " /s");
+            return Lines(_baseline.Catalog.BuildingsById[row.SourceId].Recipe!.Input, FlowSuffix(row));
         if (row.Kind != V15BuildingKind.FoodIndustry) return [];
         return row.SourceId switch
         {
@@ -162,7 +169,7 @@ public sealed partial class V15PreviewViewModel
             ? Lines(ResourceBundle.Create(building.Recipe!.Output.Amounts.Keys.Select(id =>
                 (id, row.Tier switch { ProductionTier.Large => 150m, ProductionTier.Advanced => 500m, _ => 50m })).ToArray())).ToList()
             : Lines(building.StoragePerBuilding ?? ResourceBundle.Empty).ToList();
-        if (row.Kind == V15BuildingKind.Civic && row.SourceId is "town-hall" or "warehouse")
+        if (row.Kind == V15BuildingKind.Civic && (row.SourceId == "town-hall" || V15WarehouseTiers.IsWarehouse(row.SourceId)))
         {
             var pencils = (building.StoragePerBuilding ?? ResourceBundle.Empty)["planks"].Units;
             if (pencils > 0) lines.Add(Line(V14SchoolSupplies.ResourceId, pencils));
@@ -206,6 +213,13 @@ public sealed partial class V15PreviewViewModel
                 if (missing.Length > 0) return "Per costruire serve ricerca: " + string.Join(", ", missing);
             }
         }
+        if (row.Kind == V15BuildingKind.Civic)
+        {
+            var missing = V15WarehouseTiers.RequiredTechnologies(row.SourceId)
+                .Where(id => !_session.Snapshot().CityCampaign.UnlockedTechnologyIds.Contains(id))
+                .Select(id => _technologies.TryGet(id, out var tech) ? tech!.Name : id).ToArray();
+            if (missing.Length > 0) return "Per costruire serve ricerca: " + string.Join(", ", missing);
+        }
         if (!quote.Unlocked && !BuildingIsFixed(row)) return "Per costruire servono prima gli edifici o le tecnologie richieste.";
         return string.Empty;
     }
@@ -243,7 +257,7 @@ public sealed partial class V15PreviewViewModel
     {
         if (BuildingIsFixed(row)) return ResourceBundle.Empty;
         var checkpoint = _session.Snapshot().CityCampaign;
-        var purchased = checkpoint.PurchaseCounters.First(c => c.FamilyId == row.SourceId).Acquired;
+        var purchased = V15WarehouseTiers.Acquired(checkpoint.PurchaseCounters, row.SourceId);
         if (row.Kind == V15BuildingKind.Producer && row.Tier is { } tier)
         {
             var family = _constructionRules.Families(_baseline.Catalog)

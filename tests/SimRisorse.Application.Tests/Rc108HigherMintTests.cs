@@ -6,14 +6,13 @@ using Xunit;
 
 namespace SimRisorse.Application.Tests;
 
-/// <summary>RC108: Large and Advanced mints in natural campaigns; laboratory only.</summary>
+/// <summary>RC108-RC109: Large and Advanced mints in natural campaigns.</summary>
 public sealed class Rc108HigherMintTests
 {
     [Theory]
     [InlineData(E4bStorageOption.Atomic)]
     [InlineData(E4bStorageOption.Installments)]
-    [InlineData(E4bStorageOption.HigherWarehouses)]
-    [InlineData(E4bStorageOption.ResearchedWarehouses)]
+    [InlineData(E4bStorageOption.WarehouseTiers)]
     public void LargeMintIsFullyPaidAfterItsResearch(E4bStorageOption option)
     {
         var run = E4bHigherMintBenchmark.Run(ProductionTier.Large, option, ProductionTier.Large, 8).Campaign;
@@ -32,28 +31,14 @@ public sealed class Rc108HigherMintTests
         var atomic = E4bHigherMintBenchmark.Run(ProductionTier.Advanced,
             E4bStorageOption.Atomic, ProductionTier.Large, 16);
         var higher = E4bHigherMintBenchmark.Run(ProductionTier.Advanced,
-            E4bStorageOption.HigherWarehouses, ProductionTier.Large, 16);
+            E4bStorageOption.WarehouseTiers, ProductionTier.Large, 16, 4);
         Assert.Equal("pass", atomic.Campaign.Outcome);
         Assert.Equal("pass", higher.Campaign.Outcome);
         Assert.True(atomic.Campaign.Warehouses >= 40);
-        Assert.True(higher.Campaign.Warehouses <= 5);
+        Assert.True(higher.Campaign.Warehouses <= 8);
         Assert.True(atomic.WarehousePlanks > 5 * higher.WarehousePlanks);
     }
 
-    [Fact]
-    public void HigherWarehousesAreHypotheticalAndChangeNothingElse()
-    {
-        var active = V15EconomyRules.Active();
-        var trial = E4bHigherMintBenchmark.Economy(E4bStorageOption.HigherWarehouses, ProductionTier.Advanced);
-        foreach (var building in active.Baseline.Catalog.Buildings.Where(b => b.Id != "warehouse"))
-            Assert.Equal(building.Cost, trial.Baseline.Catalog.BuildingsById[building.Id].Cost);
-        var warehouse = trial.Baseline.Catalog.BuildingsById["warehouse"];
-        Assert.Equal(ResourceBundle.Create(("planks", 650m), ("stone", 390m)), warehouse.Cost);
-        Assert.Equal(5000m, warehouse.StoragePerBuilding!["planks"].Units);
-        var live = V15EconomyRules.Active().Baseline.Catalog.BuildingsById["warehouse"];
-        Assert.Equal(ResourceBundle.Create(("planks", 100m), ("stone", 60m)), live.Cost);
-        Assert.Equal(500m, live.StoragePerBuilding!["planks"].Units);
-    }
 
     [Theory]
     [InlineData(ProductionTier.Base)]

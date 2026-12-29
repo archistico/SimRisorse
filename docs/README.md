@@ -1,6 +1,6 @@
 # Documentazione SimRisorse — indice unico
 
-**RC108 convalidata (29/12/2026):** 1389/1389 test e gate F1 completo su Windows. Zecche Grande e Avanzata misurate, regole di gioco invariate: [risultati](validation/RC108_ZECCHE_SUPERIORI.md). Baseline precedente RC107 (1379 test). [README principale](../README.md).
+**RC109 convalidata (29/12/2026):** 1400/1400 test e gate F1 completo su Windows. Magazzini superiori e squadre da 10 nella v15: [risultati](validation/RC109_MAGAZZINI_SUPERIORI.md). Baseline precedente RC108 (1389 test). [README principale](../README.md).
 
 | Argomento | Documento unico da consultare |
 | --- | --- |

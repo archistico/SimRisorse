@@ -10,6 +10,8 @@
 
 # Aggiornamento RC81 — v15: regime squadre nel rules_version (06/11/2026)
 
+**Aggiornamento RC109:** le nuove partite v15 nascono con **MintTen**; quelle già salvate mantengono la propria regola. `building_stock` e `progression_acquisitions` possono contenere `warehouse-large` e `warehouse-advanced`: se mancano entrambe, valgono zero. Schema e `user_version=6` invariati. [ADR 0120](adr/0120-magazzini-superiori-e-squadre-da-dieci-v15.md).
+
 Nel nuovo checkpoint di runtime la proprietà `V15FoodCampaignCheckpoint.CrewMode` è **Legacy** per impostazione predefinita oppure **MintTen** dopo opt-in esplicito. SQLite generation 6 non cambia schema né `PRAGMA user_version=6`: il campo già esistente `game_save.rules_version` contiene `civil-growth-15` nel primo caso e `civil-growth-15-mint-crew10` nel secondo. Il caricamento legge e valida l'identità prima di ricostruire lavoratori/produzione; versioni sconosciute vengono rifiutate. I dati di progetto v14 e le loro directory non sono modificati. `SameCheckpoint` confronta anche la modalità prima di sostituire un file. Nessuna migrazione automatica, nessun riarmo di lavoratori o conversione inventario al cambio di regole.
 
 [ADR 0089](adr/0089-attivazione-opt-in-squadre-zecca-v15-versionata.md) · [Piano test](validation/E4B_RC81_RUNTIME_TEST_PLAN.md). RC81 candidata, nessun test SQLite eseguito in questo ambiente.

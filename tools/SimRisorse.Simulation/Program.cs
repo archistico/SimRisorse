@@ -36,7 +36,7 @@ if (args is ["--help"])
     Console.WriteLine("SimRisorse.Simulation --benchmark-e4a-v15-recovery [--scenario V15-R01|V15-R02|V15-R03] [--max-seconds 0..120] [--output DIRECTORY]: controlled, declared-grant production-loss and recovery experiments; not natural progression.");
     Console.WriteLine("SimRisorse.Simulation --study-e4b-curves [--baseline INDUSTRY_JSON_OR_DIRECTORY] [--output DIRECTORY]: three analytical proposals; no live rules changed.");
     Console.WriteLine("SimRisorse.Simulation --benchmark-e4b-curve-a-natural [--max-seconds N] [--output NEW_DIRECTORY]: RC107, campagne naturali con le regole v15 attive (Curva A, ricerca Zecca) contro i prezzi storici; nessun salvataggio modificato.");
-    Console.WriteLine("SimRisorse.Simulation --benchmark-e4b-higher-mint [--max-seconds N] [--output NEW_DIRECTORY]: RC108, Zecca Grande/Avanzata in campagna naturale: blocco, rate o Magazzini superiori ipotetici; nessuna regola di gioco modificata.");
+    Console.WriteLine("SimRisorse.Simulation --benchmark-e4b-higher-mint [--max-seconds N] [--output NEW_DIRECTORY]: RC109, Zecca Grande/Avanzata in campagna naturale: solo Magazzini Base, rate di laboratorio o Magazzini superiori; nessun salvataggio modificato.");
     Console.WriteLine("SimRisorse.Simulation --study-e4b-financing [--output DIRECTORY]: compare atomic, sequential, and escrow capacity requirements; no live rules changed.");
     Console.WriteLine("SimRisorse.Simulation --study-e4b-crews [--output DIRECTORY]: study the 10-worker mint team using live recipe in a controlled projection, not gameplay.");
     Console.WriteLine("SimRisorse.Simulation --study-e4b-mint-scale [--output DIRECTORY]: 1 vs 2 mints, tier/crew/filiera/prezzi/capienza; studio isolato. No game changes.");

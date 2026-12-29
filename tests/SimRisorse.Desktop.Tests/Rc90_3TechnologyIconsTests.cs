@@ -46,7 +46,7 @@ public sealed class Rc90_3TechnologyIconsTests
             });
             Assert.Equal(vm.SelectedTechnologyUnlocks.Count > 0, vm.HasSelectedTechnologyUnlocks);
             Assert.DoesNotContain(vm.SelectedTechnologyUnlocks, row => row.GlyphKey == "food-store");
-            if (research.Id is "logistica-1" or "logistica-2" or "navigazione-1")
+            if (research.Id is "navigazione-1")
                 Assert.Empty(vm.SelectedTechnologyUnlocks);
         }
         vm.SelectedTechnology = vm.Technologies.Single(row => row.Id == "alimentazione-1");
@@ -94,7 +94,7 @@ public sealed class Rc90_3TechnologyIconsTests
             Dispatcher.UIThread.RunJobs();
             Assert.Contains(unlocks.GetVisualDescendants().OfType<TextBlock>(), text =>
                 text.Text == "Deposito alimentare · Avanzato");
-            vm.SelectedTechnology = vm.Technologies.Single(row => row.Id == "logistica-1");
+            vm.SelectedTechnology = vm.Technologies.Single(row => row.Id == "navigazione-1");
             Dispatcher.UIThread.RunJobs();
             Assert.False(unlocks.IsEffectivelyVisible);
         }

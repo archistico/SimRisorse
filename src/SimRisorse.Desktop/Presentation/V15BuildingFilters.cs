@@ -36,7 +36,7 @@ public static class V15BuildingSectors
             "tree-feller" or "stonecutter" or "iron-mine" or "coal-mine" or "gold-mine" => V15BuildingSector.Extraction,
             "iron-smelter" or "gold-smelter" or "forge" or "mint" => V15BuildingSector.Industry,
             "sawmill" => V15BuildingSector.Processing,
-            "warehouse" => V15BuildingSector.Logistics,
+            "warehouse" or "warehouse-large" or "warehouse-advanced" => V15BuildingSector.Logistics,
             "small-house" or "large-house" => V15BuildingSector.Housing,
             "town-hall" => V15BuildingSector.Civic,
             "barracks" => V15BuildingSector.Military,

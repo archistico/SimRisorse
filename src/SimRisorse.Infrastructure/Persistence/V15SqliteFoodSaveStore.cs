@@ -464,6 +464,8 @@ public sealed class V15SqliteFoodSaveStore
         var result = new V15FoodCampaignCheckpoint(campaign,
             new FoodDepotStock(raw, ResourceAmount.FromMilliunits(ready[0])),
             new FoodIndustryCampaignState(animals, transit, buildings)) { CrewMode = crewMode };
+        // Files written before RC109 have no higher-warehouse rows.
+        result = result with { CityCampaign = V15WarehouseTiers.WithMissingRows(result.CityCampaign, _baseline.Catalog) };
         V15FoodCampaignCheckpoints.Validate(result, _baseline, _school, _technologies, _policy);
         tx.Commit();
         return result;

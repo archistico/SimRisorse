@@ -93,7 +93,7 @@ public sealed class Rc91BuildingSectorFilterTests
         var vm = Fresh();
         vm.SelectedBuilding = vm.Buildings.Single(row => row.Id == "mint-large");
         Pick(vm, V15BuildingSector.Logistics);
-        Assert.Single(vm.VisibleBuildings);
+        Assert.Equal(["warehouse", "warehouse-advanced", "warehouse-large"], vm.VisibleBuildings.Select(row => row.Id));
         Assert.Same(vm.VisibleBuildings[0], vm.SelectedBuilding);
         Assert.Equal("warehouse", vm.SelectedBuilding!.Id);
     }

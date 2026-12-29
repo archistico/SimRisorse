@@ -50,7 +50,8 @@ public sealed partial class V15FoodIndustryCampaignSession
         // Preserve the v14 command boundary's technology/cost validation once,
         // but never construct a historical session to perform a v15 action.
         var allFamilies = _rules.Families(_baseline.Catalog);
-        TechnologyTierEffects.ValidateCatalog(_technologies, allFamilies);
+        TechnologyTierEffects.ValidateCatalog(_technologies, allFamilies,
+            V15WarehouseTiers.AreIn(_baseline.Catalog) ? V15WarehouseTiers.TechnologyEffects : null);
         _baseline.Catalog.ValidateBundle(_rules.School.Cost);
         foreach (var prerequisite in _rules.School.Prerequisites)
             if (!_baseline.Catalog.BuildingsById.ContainsKey(prerequisite))
