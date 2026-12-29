@@ -1,5 +1,5 @@
 param(
-    [int]$ExpectedTests = 1370,
+    [int]$ExpectedTests = 1379,
     [int]$StressSeconds = 120,
     [switch]$Combined24Hours,
     [string]$OfflinePackageSource = ''
@@ -24,7 +24,7 @@ $gateDirectory = Join-Path $cache ('f1-gates\' + [Guid]::NewGuid().ToString('N')
 New-Item -ItemType Directory -Path $gateDirectory -Force | Out-Null
 $reportFile = Join-Path $gateDirectory 'f1-gate.json'
 $report = [ordered]@{
-    milestone = 'RC106 / Curve A natural campaigns, not playable (RC105 confirmed 1360)'
+    milestone = 'RC107 / Curve A and mint research active in v15 (RC106 confirmed 1370)'
     status = 'incomplete'
     startedUtc = $started.ToString('o')
     expectedTests = $ExpectedTests
@@ -496,12 +496,12 @@ try {
     $report.v15MintCommit = Join-Path $gateDirectory 'rc98-v15-mint-commit.json'
     ($mintLines -join "`n") | Set-Content -LiteralPath $report.v15MintCommit -Encoding UTF8
 
-    # RC106: unfunded campaigns that really pay Curve A. Every one of the 15 cases must
-    # reach two running mints; the numbers are evidence, not an approval of the prices.
+    # RC107: unfunded campaigns with the playable Curve A rules. Every one of the 25 cases must
+    # reach two running mints; times are evidence, not requirements.
     $naturalDirectory = Join-Path $gateDirectory 'rc106-curve-a-natural'
     $naturalRows = @(& dotnet $simulation --benchmark-e4b-curve-a-natural --output $naturalDirectory | ConvertFrom-Csv)
     Assert-Condition ($LASTEXITCODE -eq 0) 'RC106 Curve A natural CLI failed.'
-    Assert-Condition ($naturalRows.Count -eq 15 -and
+    Assert-Condition ($naturalRows.Count -eq 25 -and
         @($naturalRows | Where-Object { $_.outcome -ne 'pass' -or $_.diagnostic -ne 'false' }).Count -eq 0) `
         'RC106 Curve A natural campaigns did not all complete.'
     $report.curveANatural = Join-Path $naturalDirectory 'e4b-curve-a-natural.json'

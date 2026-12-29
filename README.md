@@ -21,8 +21,9 @@ Gioco gestionale di risorse, popolazione e filiere produttive in **C# / .NET 10*
 - **Scuola e tecnologie:** ricercatori, punti ricerca accumulabili e sblocchi mostrati con icone. Alimentazione I/II sblocca anche i Depositi alimentari Grande/Avanzato.
 - **Avvio della partita v15:** Municipio con 120 Legno lavorato, 80 Pietra, 30 Cibo, **100 Carbone e 2 Matite**. Le risorse iniziali non vengono riaccreditate ai caricamenti.
 - **Progressione e salvataggi:** crescita demografica e salvataggi SQLite. Le squadre da 10 della Zecca sono ancora opt-in.
+- **Economia v15 (RC107):** costi della **Curva A**; la prima Zecca richiede la tecnologia **Industria I**.
 
-La **curva economica A** e il finanziamento progressivo restano **sperimentali**. Il laboratorio usa un database SQLite composito per città, versamenti e ricevute, con backup e ripristino, protezione delle scritture e **identità persistente della campagna (RC103)**, un preflight di migrazione (RC104) e un **prototipo SQLite generation 7 non giocabile (RC105)** con tabelle cittadine e finanziamenti nello stesso file. Questi meccanismi non sono ancora collegati ai salvataggi giocabili; i prezzi e la GUI rimangono invariati.
+Il finanziamento progressivo resta **sperimentale**. Il laboratorio usa un database SQLite composito per città, versamenti e ricevute, con backup e ripristino, protezione delle scritture e **identità persistente della campagna (RC103)**, un preflight di migrazione (RC104) e un **prototipo SQLite generation 7 non giocabile (RC105)** con tabelle cittadine e finanziamenti nello stesso file. Questi meccanismi non sono ancora collegati ai salvataggi giocabili.
 
 ### Avvio e validazione (Windows, SDK .NET 10)
 
@@ -32,7 +33,7 @@ La **curva economica A** e il finanziamento progressivo restano **sperimentali**
 .\clean.cmd -CacheOnly  # Facoltativo: elimina le vecchie prove locali, non i pacchetti NuGet
 ```
 
-**L'ultima baseline completamente convalidata è RC106 (1370 test, 29/12/2026).** `validate.cmd` su Windows ha superato **1370 test su 1370** e il gate F1 completo superato (smoke nativo Windows, screenshot, benchmark e audit). Il salvataggio unico generation 7 resta un prototipo non giocabile e il gameplay normale non cambia. Tutte le evidenze dell'ultima esecuzione sono disponibili in `.local-cache/m4/`; `validate.cmd` elimina automaticamente le vecchie cartelle `runs` e `f1-gates`, mantenendo l'ultima esecuzione (anche se fallita). La cache NuGet resta intatta.
+**L'ultima baseline completamente convalidata è RC107 (1379 test, 29/12/2026).** `validate.cmd` su Windows ha superato **1379 test su 1379** e il gate F1 completo superato (smoke nativo Windows, screenshot, benchmark e audit). Il salvataggio unico generation 7 resta un prototipo non giocabile. Tutte le evidenze dell'ultima esecuzione sono disponibili in `.local-cache/m4/`; `validate.cmd` elimina automaticamente le vecchie cartelle `runs` e `f1-gates`, mantenendo l'ultima esecuzione (anche se fallita). La cache NuGet resta intatta.
 
 Il **punteggio delle partite e la classifica locale** saranno sviluppati dopo il consolidamento del gameplay e del bilanciamento. La **classifica online tramite API** è prevista come una delle ultime funzionalità, non in questa release.
 

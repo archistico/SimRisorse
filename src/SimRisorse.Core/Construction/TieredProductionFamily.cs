@@ -19,7 +19,7 @@ public sealed class TieredProductionFamily
     private readonly ImmutableArray<ProductionTierSpecification> _tiers;
 
     public TieredProductionFamily(BuildingDefinition source, string largeTechnologyId, string advancedTechnologyId,
-        decimal largeCostMultiplier, decimal advancedCostMultiplier)
+        decimal largeCostMultiplier, decimal advancedCostMultiplier, bool baseNeedsResearch = false)
     {
         ArgumentNullException.ThrowIfNull(source);
         ContentIdentifier.Validate(largeTechnologyId, nameof(largeTechnologyId));
@@ -33,7 +33,7 @@ public sealed class TieredProductionFamily
         Source = source;
         _tiers =
         [
-            new(ProductionTier.Base, 1, 1m, ImmutableArray<string>.Empty),
+            new(ProductionTier.Base, 1, 1m, baseNeedsResearch ? [largeTechnologyId] : []),
             new(ProductionTier.Large, 3, largeCostMultiplier, [largeTechnologyId]),
             new(ProductionTier.Advanced, 10, advancedCostMultiplier, [largeTechnologyId, advancedTechnologyId])
         ];
@@ -86,13 +86,15 @@ public static class TieredProductionCatalog
 
     /// <summary>Adapts the productive entries that actually exist in a given catalog, excluding historical absences.</summary>
     public static ImmutableArray<TieredProductionFamily> FromCatalog(GameCatalog catalog,
-        decimal largeCostMultiplier, decimal advancedCostMultiplier)
+        decimal largeCostMultiplier, decimal advancedCostMultiplier,
+        IReadOnlySet<string>? researchedBaseFamilies = null)
     {
         ArgumentNullException.ThrowIfNull(catalog);
         var result = ImmutableArray.CreateBuilder<TieredProductionFamily>();
         foreach (var (id, path) in Paths)
             if (catalog.BuildingsById.TryGetValue(id, out var definition))
-                result.Add(new(definition, path.Large, path.Advanced, largeCostMultiplier, advancedCostMultiplier));
+                result.Add(new(definition, path.Large, path.Advanced, largeCostMultiplier, advancedCostMultiplier,
+                    researchedBaseFamilies?.Contains(id) == true));
         return result.ToImmutable();
     }
 }

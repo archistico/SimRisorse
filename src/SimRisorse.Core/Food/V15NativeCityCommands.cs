@@ -80,7 +80,7 @@ public sealed partial class V15FoodIndustryCampaignSession
             if (definition.StoragePerBuilding is { } storage)
                 _ = V15CityStorage.Calculate(_baseline, city) + storage.Scale(quantity);
             var cost = ProgressiveConstructionPricing.QuoteNewBuildings(definition.Cost, 1m,
-                _pricing.Tiers.GrowthFactor, history.Acquired, quantity);
+                _rules.Tiers.GrowthFactor, history.Acquired, quantity);
             if (!city.Resources.Covers(cost))
                 return Fail(V14CivicConstructionFailure.InsufficientResources, cost);
             CommitCity(city with
@@ -112,7 +112,7 @@ public sealed partial class V15FoodIndustryCampaignSession
         try
         {
             var attempt = TieredConstruction.TryBuild(definition, NativePortfolio(familyId), tier,
-                quantity, _pricing.Tiers.GrowthFactor,
+                quantity, _rules.Tiers.GrowthFactor,
                 city.UnlockedTechnologyIds.ToHashSet(StringComparer.Ordinal), city.Resources, NativeHistory());
             if (!attempt.Succeeded) return TierResult(PurchaseFailure(attempt.Failure), attempt.Cost);
             CommitCity(city with
@@ -143,7 +143,7 @@ public sealed partial class V15FoodIndustryCampaignSession
         try
         {
             var attempt = TieredConstruction.TryUpgrade(definition, NativePortfolio(familyId),
-                from, to, _pricing.Tiers.GrowthFactor,
+                from, to, _rules.Tiers.GrowthFactor,
                 city.UnlockedTechnologyIds.ToHashSet(StringComparer.Ordinal), city.Resources, NativeHistory());
             if (!attempt.Succeeded) return TierResult(PurchaseFailure(attempt.Failure), attempt.Cost);
             CommitCity(city with
@@ -204,14 +204,14 @@ public sealed partial class V15FoodIndustryCampaignSession
             ResourceBundle? cost = null) => new(failure, cost ?? ResourceBundle.Empty);
         if (quantity <= 0) return Fail(V14SchoolConstructionFailure.InvalidQuantity);
         if (!HasPrerequisite("food-depot") ||
-            _pricing.School.Prerequisites.Any(id => !HasPrerequisite(id)))
+            _rules.School.Prerequisites.Any(id => !HasPrerequisite(id)))
             return Fail(V14SchoolConstructionFailure.MissingPrerequisite);
         var city = _current.CityCampaign;
         try
         {
             var history = city.PurchaseCounters.Single(c => c.FamilyId == V14CampaignSnapshots.SchoolId);
-            var cost = ProgressiveConstructionPricing.QuoteNewBuildings(_pricing.School.Cost,
-                1m, _pricing.School.GrowthFactor, history.Acquired, quantity);
+            var cost = ProgressiveConstructionPricing.QuoteNewBuildings(_rules.School.Cost,
+                1m, _rules.School.GrowthFactor, history.Acquired, quantity);
             if (!city.Resources.Covers(cost))
                 return Fail(V14SchoolConstructionFailure.InsufficientResources, cost);
             CommitCity(city with

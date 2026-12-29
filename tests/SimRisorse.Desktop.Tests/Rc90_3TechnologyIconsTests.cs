@@ -41,7 +41,8 @@ public sealed class Rc90_3TechnologyIconsTests
             Assert.All(vm.SelectedTechnologyUnlocks, row =>
             {
                 Assert.True(PixelGlyph.Supports(row.GlyphKey), $"No icon for {row.Label}");
-                Assert.Contains(row.Tier, new[] { "Grande", "Avanzato" });
+                Assert.Contains(row.Tier, research.Id == "industria-1" && row.GlyphKey == "mint"
+                    ? new[] { "Base", "Grande" } : new[] { "Grande", "Avanzato" });
             });
             Assert.Equal(vm.SelectedTechnologyUnlocks.Count > 0, vm.HasSelectedTechnologyUnlocks);
             Assert.DoesNotContain(vm.SelectedTechnologyUnlocks, row => row.GlyphKey == "food-store");

@@ -1,28 +1,29 @@
 using System.Globalization;
 using System.Text;
+using SimRisorse.Application.Scenarios;
 using SimRisorse.Core.Construction;
-using SimRisorse.Core.Content;
 using SimRisorse.Core.Economy;
 using SimRisorse.Core.Food;
+using SimRisorse.Core.Research;
 using SimRisorse.Core.Sessions;
 
 namespace SimRisorse.Application.Benchmarks;
 
 public enum E4bPaymentRegime
 {
-    /// <summary>Live prices, one payment per building.</summary>
-    CurrentAtomic,
-    /// <summary>Curve A everywhere, one payment per building.</summary>
+    /// <summary>Prices before RC107 and no research for the Base mint.</summary>
+    HistoricalAtomic,
+    /// <summary>The playable v15 rules, one payment per building.</summary>
     CurveAAtomic,
-    /// <summary>Curve A everywhere; only the mints are funded through the RC94-RC98 escrow.</summary>
+    /// <summary>The playable v15 rules, but the mints are funded through the RC94-RC98 escrow.</summary>
     CurveAInstallments
 }
 
 public sealed record E4bCurveANaturalEvent(int ElapsedSeconds, string Action, ResourceBundle Paid);
 
-public sealed record E4bCurveANaturalRun(string RegimeId, int ExtraMaterialCrews,
+public sealed record E4bCurveANaturalRun(string RegimeId, int ExtraMaterialCrews, int Researchers,
     int HorizonSeconds, bool Diagnostic, string Outcome, string PendingAction, string LastWait,
-    int? ExtractionResearchSeconds, int? FirstMintBuiltSeconds, int? FirstCoinsSeconds,
+    int? ExtractionResearchSeconds, int? IndustryResearchSeconds, int? FirstMintBuiltSeconds, int? FirstCoinsSeconds,
     int? SecondMintBuiltSeconds, int? TwoMintsRunningSeconds,
     int Warehouses, int WarehousesAtFirstMint, int SmallHouses, int LargeHouses, int Population,
     decimal PlanksPaid, decimal StonePaid, int InstallmentsPaid,
@@ -31,53 +32,26 @@ public sealed record E4bCurveANaturalRun(string RegimeId, int ExtraMaterialCrews
 
 /// <summary>
 /// RC106/P2: unfunded v15 campaigns that really PAY Curve A, up to two running
-/// ten-worker mints. Nothing is granted and no player save, desktop default or live
-/// price is involved. The policy is one declared script: a timeout is not a softlock
+/// ten-worker mints. Nothing is granted and no player save is involved. The rules are
+/// those of the playable v15; the policy is one script: a timeout is not a softlock
 /// and a completion time is not an optimum.
 /// </summary>
 public static class E4bCurveANaturalBenchmark
 {
-    public const string Version = "e4b-curve-a-natural-1";
+    public const string Version = "e4b-curve-a-natural-2";
     public const int DefaultHorizonSeconds = 57600;
     public const int DecisionIntervalSeconds = 60;
     public static IReadOnlyList<int> CrewCounts { get; } = [0, 1, 2, 4, 8];
 
-    private static readonly string[] Research =
-        ["build-school", "enroll-student", "assign-researcher", "buy-tech-estrazione-1", "buy-tech-industria-1"];
+    /// <summary>One school trains one student at a time and seats two researchers.</summary>
+    public static IReadOnlyList<string> ResearchSteps(int researchers)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(researchers);
+        return [.. Enumerable.Repeat("build-school", (researchers + 1) / 2),
+            .. Enumerable.Range(0, researchers).SelectMany(_ => new[] { "enroll-student", "assign-researcher" }),
+            "buy-tech-estrazione-1", "buy-tech-industria-1"];
+    }
     private static readonly string[] CrewProducers = ["tree-feller", "sawmill", "stonecutter"];
-
-    /// <summary>The session inputs for one price list. Recipes, storage, housing,
-    /// prerequisites and the starting checkpoint are identical in both.</summary>
-    public sealed record PriceList(string Id, GameScenario Baseline,
-        FoodIndustryConstructionCatalog Food, V15ConstructionPricing Pricing);
-
-    public static PriceList CurrentPrices(V15BenchmarkFixture fixture)
-    {
-        ArgumentNullException.ThrowIfNull(fixture);
-        return new("current", fixture.Baseline, FoodIndustryConstructionCatalog.Candidate,
-            V15ConstructionPricing.Current);
-    }
-
-    public static PriceList CurveAPrices(V15BenchmarkFixture fixture)
-    {
-        ArgumentNullException.ThrowIfNull(fixture);
-        var study = new E4bEconomicCurveStudy();
-        var curve = E4bEconomicCurveStudy.Curves.Single(c => c.Id == "A");
-        var source = fixture.Baseline;
-        // The validator pins the catalog version, so the version string stays the
-        // same: PriceList.Id is what identifies these prices in every report.
-        var catalog = new GameCatalog(source.Catalog.RulesVersion, source.Catalog.Resources,
-            source.Catalog.Buildings.Select(b => b.IsScenarioFixed || b.Id == V15LegacyProducerAdapter.RetiredFamilyId
-                ? b : b with { Cost = study.EntryCost(curve, b.Id) }));
-        var baseline = new GameScenario(source.Id, catalog, source.Population, source.Capacity,
-            source.InitialResources, source.InitialBuildings, source.PopulationRules, source.MilitaryRules);
-        var food = new FoodIndustryConstructionCatalog(FoodIndustryConstructionCatalog.Candidate.Sites
-            .Select(s => s with { BaseCost = study.EntryCost(curve, s.Id) }), curve.CopyGrowth);
-        var school = V15ConstructionPricing.Current.School;
-        return new("curve-A", baseline, food, new V15ConstructionPricing(
-            new V14TierConstructionRules(curve.CopyGrowth, curve.LargeMultiplier, curve.AdvancedMultiplier),
-            new V14SchoolConstructionRules(study.EntryCost(curve, "school"), curve.CopyGrowth, school.Prerequisites)));
-    }
 
     public static IReadOnlyList<string> BuildSteps(int extraMaterialCrews)
     {
@@ -96,29 +70,31 @@ public static class E4bCurveANaturalBenchmark
             // both mints later instead of measuring a full coin store.
             "release-mint-team"]);
         steps.AddRange(chain);
-        steps.AddRange(["staff-mint-team", "staff-mint-team", "await-two-mints"]);
+        // Both crews start together, or the first would fill the coin store meanwhile.
+        steps.AddRange(["staff-both-mint-teams", "await-two-mints"]);
         return steps;
     }
 
     public static IReadOnlyList<E4bCurveANaturalRun> RunAll(int? maxSeconds = null)
     {
-        var cases = Enum.GetValues<E4bPaymentRegime>()
-            .SelectMany(r => CrewCounts.Select(c => (Regime: r, Crews: c))).ToArray();
+        var cases = Enum.GetValues<E4bPaymentRegime>().SelectMany(regime =>
+            (regime == E4bPaymentRegime.CurveAAtomic ? new[] { 1, 2, 4 } : [2]).SelectMany(researchers =>
+                CrewCounts.Select(crews => (Regime: regime, Researchers: researchers, Crews: crews)))).ToArray();
         var runs = new E4bCurveANaturalRun[cases.Length];
         // Every campaign is independent and deterministic; order is fixed by index.
         Parallel.For(0, cases.Length, new ParallelOptions
             { MaxDegreeOfParallelism = Math.Max(1, Environment.ProcessorCount / 2) },
-            i => runs[i] = Run(cases[i].Regime, cases[i].Crews, maxSeconds));
+            i => runs[i] = Run(cases[i].Regime, cases[i].Crews, cases[i].Researchers, maxSeconds));
         return runs;
     }
 
     public static E4bCurveANaturalRun Run(E4bPaymentRegime regime, int extraMaterialCrews,
-        int? maxSeconds = null)
+        int researchers = 2, int? maxSeconds = null)
     {
         if (!Enum.IsDefined(regime)) throw new ArgumentOutOfRangeException(nameof(regime));
         if (maxSeconds is < 0) throw new ArgumentOutOfRangeException(nameof(maxSeconds));
         var horizon = Math.Min(DefaultHorizonSeconds, maxSeconds ?? DefaultHorizonSeconds);
-        return new Campaign(regime, extraMaterialCrews, horizon).Run();
+        return new Campaign(regime, extraMaterialCrews, researchers, horizon).Run();
     }
 
     private sealed class Campaign
@@ -127,9 +103,11 @@ public static class E4bCurveANaturalBenchmark
 
         private readonly E4bPaymentRegime _regime;
         private readonly int _crews;
+        private readonly int _researchers;
+        private readonly IReadOnlyList<string> _researchSteps;
         private readonly int _horizon;
         private readonly V15BenchmarkFixture _fixture = V15BenchmarkFixture.Create();
-        private readonly PriceList _prices;
+        private readonly V15EconomyRules _prices;
         private readonly IReadOnlyList<string> _steps;
         private readonly List<E4bCurveANaturalEvent> _events = [];
         private V15FoodCampaignCheckpoint _state;
@@ -137,18 +115,20 @@ public static class E4bCurveANaturalBenchmark
         private ResourceBundle _paid = ResourceBundle.Empty;
         private int _elapsed, _step, _research, _installments, _mints, _warehousesAtFirstMint;
         private int _waitMaterials, _waitPopulation, _waitResearch, _saturated;
-        private int? _extraction, _firstMint, _firstCoins, _secondMint, _twoMints;
+        private int? _extraction, _industry, _firstMint, _firstCoins, _secondMint, _twoMints;
         private string _lastWait = "";
         private bool _impossible;
 
-        public Campaign(E4bPaymentRegime regime, int crews, int horizon)
+        public Campaign(E4bPaymentRegime regime, int crews, int researchers, int horizon)
         {
             _regime = regime;
             _crews = crews;
+            _researchers = researchers;
+            _researchSteps = ResearchSteps(researchers);
             _horizon = horizon;
             _steps = BuildSteps(crews);
-            _prices = regime == E4bPaymentRegime.CurrentAtomic
-                ? CurrentPrices(_fixture) : CurveAPrices(_fixture);
+            _prices = regime == E4bPaymentRegime.HistoricalAtomic
+                ? V15EconomyRules.Historical() : V15EconomyRules.Active();
             _state = _fixture.Start with { CrewMode = V15CrewMode.MintTen };
         }
 
@@ -168,10 +148,10 @@ public static class E4bCurveANaturalBenchmark
                 Advance(seconds);
             }
             var city = _state.CityCampaign;
-            return new(_regime.ToString(), _crews, _horizon, _horizon < DefaultHorizonSeconds,
+            return new(_regime.ToString(), _crews, _researchers, _horizon, _horizon < DefaultHorizonSeconds,
                 _step == _steps.Count ? "pass" : _impossible ? "blocked" : "timeout",
                 _step < _steps.Count ? _steps[_step] : "", _step == _steps.Count ? "" : _lastWait,
-                _extraction, _firstMint, _firstCoins, _secondMint, _twoMints,
+                _extraction, _industry, _firstMint, _firstCoins, _secondMint, _twoMints,
                 Count("warehouse"), _warehousesAtFirstMint, Count("small-house"), Count("large-house"),
                 city.Population, _paid["planks"].Units, _paid["stone"].Units, _installments,
                 _waitMaterials, _waitPopulation, _waitResearch, _saturated, _events);
@@ -186,13 +166,14 @@ public static class E4bCurveANaturalBenchmark
                 _step++;
             }
             var session = Open();
-            while (_research < Research.Length)
+            while (_research < _researchSteps.Count)
             {
-                var action = Research[_research];
+                var action = _researchSteps[_research];
                 var result = Try(session, action);
                 if (result == Wait.None)
                 {
                     if (action == "buy-tech-estrazione-1") _extraction = _elapsed;
+                    if (action == "buy-tech-industria-1") _industry = _elapsed;
                     _research++;
                     continue;
                 }
@@ -208,6 +189,8 @@ public static class E4bCurveANaturalBenchmark
                 if (action.StartsWith("await-", StringComparison.Ordinal)) return Wait.Observation;
                 if (action == "build-mint" && _regime == E4bPaymentRegime.CurveAInstallments)
                 {
+                    // The laboratory escrow predates the research rule: enforce it here.
+                    if (_industry is null) { _lastWait = action + ": MissingResearch"; return Wait.Research; }
                     BeginFunding();
                     if (!Fund()) return Wait.Materials;
                     session = Open();
@@ -237,11 +220,16 @@ public static class E4bCurveANaturalBenchmark
                     // A price above the store can never be saved up: expand it first.
                     if (!Capacity().Covers(attempt.Cost)) BuildSupport(session, "warehouse");
                     return Wait.Materials;
-                case "InsufficientPencils" or "InsufficientFood":
+                case "InsufficientPencils":
+                    if (session.CraftPencils(1) == PencilCraftFailure.None)
+                        Commit(session, "support-pencils", V14SchoolSupplies.Inputs(1));
+                    return Wait.Materials;
+                case "InsufficientFood":
                     return Wait.Materials;
                 case "InsufficientPopulation":
                     if (_state.CityCampaign.Population >= Housing())
-                        BuildSupport(session, Owned("bakery") ? "large-house" : "small-house");
+                        // Large houses fill only while bread is served: without a baker they stay empty.
+                        BuildSupport(session, Staffed("bakery") ? "large-house" : "small-house");
                     return Wait.Population;
                 case "MissingResearch" or "InsufficientResearchPoints" or "MissingPrerequisite" or
                     "InsufficientQualifiedResearchers":
@@ -277,6 +265,8 @@ public static class E4bCurveANaturalBenchmark
                 }
                 if (action == "staff-" + id) return Staff(session.AssignCityProducerWorkers(id, ProductionTier.Base, 1));
             }
+            if (action == "staff-both-mint-teams")
+                return Staff(session.AssignCityProducerWorkers("mint", ProductionTier.Base, 2 * V15CrewRules.MintCrewSize));
             return action == "release-mint-team"
                 ? Staff(session.ReleaseCityProducerWorkers("mint", ProductionTier.Base, V15CrewRules.MintCrewSize))
                 : V15IndustrialProgressionBenchmark.Execute(session, _fixture.School, action);
@@ -380,12 +370,12 @@ public static class E4bCurveANaturalBenchmark
         }
 
         private V15FoodIndustryCampaignSession Open() => new(_state, _prices.Baseline, _fixture.School,
-            _fixture.Technologies, _fixture.Depot, _prices.Food, _prices.Pricing);
+            _fixture.Technologies, _fixture.Depot, _prices.Food, _prices.Construction);
 
         private ResourceBundle Capacity() => V15CityStorage.Calculate(_prices.Baseline, _state.CityCampaign);
         private int Count(string id) => _state.CityCampaign.OtherBuildings.Single(b => b.BuildingId == id).Count;
-        private bool Owned(string family) => _state.CityCampaign.ProductiveFamilies
-            .Any(f => f.FamilyId == family && f.Base.Buildings > 0);
+        private bool Staffed(string family) => _state.CityCampaign.ProductiveFamilies
+            .Any(f => f.FamilyId == family && f.Base.AssignedWorkers > 0);
         private long Housing() => _state.CityCampaign.OtherBuildings.Sum(b =>
             (long)b.Count * _prices.Baseline.Catalog.BuildingsById[b.BuildingId].HousingPerBuilding);
     }
@@ -393,10 +383,10 @@ public static class E4bCurveANaturalBenchmark
     public static string ToCsv(IEnumerable<E4bCurveANaturalRun> runs)
     {
         ArgumentNullException.ThrowIfNull(runs);
-        var csv = new StringBuilder("regime,extra_crews,outcome,diagnostic,pending,extraction_s,first_mint_s,first_coins_s,second_mint_s,two_mints_running_s,warehouses,warehouses_at_first_mint,small_houses,large_houses,population,planks_paid,stone_paid,installments,wait_materials_s,wait_population_s,wait_research_s,saturated_s\n");
+        var csv = new StringBuilder("regime,extra_crews,researchers,outcome,diagnostic,pending,extraction_s,industry_s,first_mint_s,first_coins_s,second_mint_s,two_mints_running_s,warehouses,warehouses_at_first_mint,small_houses,large_houses,population,planks_paid,stone_paid,installments,wait_materials_s,wait_population_s,wait_research_s,saturated_s\n");
         foreach (var r in runs)
-            csv.AppendLine(string.Join(",", r.RegimeId, N(r.ExtraMaterialCrews), r.Outcome,
-                r.Diagnostic ? "true" : "false", r.PendingAction, N(r.ExtractionResearchSeconds),
+            csv.AppendLine(string.Join(",", r.RegimeId, N(r.ExtraMaterialCrews), N(r.Researchers), r.Outcome,
+                r.Diagnostic ? "true" : "false", r.PendingAction, N(r.ExtractionResearchSeconds), N(r.IndustryResearchSeconds),
                 N(r.FirstMintBuiltSeconds), N(r.FirstCoinsSeconds), N(r.SecondMintBuiltSeconds),
                 N(r.TwoMintsRunningSeconds), N(r.Warehouses), N(r.WarehousesAtFirstMint), N(r.SmallHouses),
                 N(r.LargeHouses), N(r.Population), N(r.PlanksPaid), N(r.StonePaid), N(r.InstallmentsPaid),

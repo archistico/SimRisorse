@@ -194,11 +194,10 @@ public sealed partial class V15PreviewViewModel
         }
         if (row.Kind == V15BuildingKind.School && !HasConstructed("food-depot"))
             return "Per costruire serve prima: Deposito alimentare";
-        if (row.Kind == V15BuildingKind.Producer && row.Tier is { } tier && tier != ProductionTier.Base)
+        if (row.Kind == V15BuildingKind.Producer && row.Tier is { } tier)
         {
-            var tiers = V14TierConstructionRules.Candidate;
-            var family = TieredProductionCatalog.FromCatalog(_baseline.Catalog, tiers.LargeMultiplier,
-                tiers.AdvancedMultiplier).FirstOrDefault(item => item.FamilyId == row.SourceId);
+            var family = _constructionRules.Families(_baseline.Catalog)
+                .FirstOrDefault(item => item.FamilyId == row.SourceId);
             if (family is not null)
             {
                 var unlocked = _session.Snapshot().CityCampaign.UnlockedTechnologyIds;
@@ -230,6 +229,13 @@ public sealed partial class V15PreviewViewModel
             .Select(kv => $"{ResourceName(kv.Key)} " +
                 $"({resources[kv.Key].Units.ToString("0.###", Italian)} / {kv.Value.Units.ToString("0.###", Italian)})")
             .ToArray();
+        // A price above the city capacity can never be saved up: name the remedy.
+        var capacity = V15CityStorage.Calculate(_baseline, _session.Snapshot().CityCampaign);
+        var tooSmall = quote.Cost.Amounts.Where(kv => capacity[kv.Key].Milliunits < kv.Value.Milliunits)
+            .Select(kv => $"{ResourceName(kv.Key)} (capienza {capacity[kv.Key].Units.ToString("0.###", Italian)}, " +
+                $"servono {kv.Value.Units.ToString("0.###", Italian)})").ToArray();
+        if (tooSmall.Length > 0)
+            return "Capienza insufficiente: costruisci altri Magazzini. " + string.Join(" · ", tooSmall);
         return missing.Length > 0 ? "Spazio o risorse insufficienti. Mancano: " + string.Join(" · ", missing)
             : "Edificio non costruibile: " + ItalianReason(quote.Status);
     }
@@ -240,20 +246,19 @@ public sealed partial class V15PreviewViewModel
         var purchased = checkpoint.PurchaseCounters.First(c => c.FamilyId == row.SourceId).Acquired;
         if (row.Kind == V15BuildingKind.Producer && row.Tier is { } tier)
         {
-            var rules = V14TierConstructionRules.Candidate;
-            var family = TieredProductionCatalog.FromCatalog(_baseline.Catalog, rules.LargeMultiplier,
-                rules.AdvancedMultiplier).Single(x => x.FamilyId == row.SourceId);
+            var family = _constructionRules.Families(_baseline.Catalog)
+                .Single(x => x.FamilyId == row.SourceId);
             return ProgressiveConstructionPricing.QuoteNewBuildings(family.Source.Cost,
-                family.Get(tier).CostMultiplier, rules.GrowthFactor, purchased, quantity);
+                family.Get(tier).CostMultiplier, _constructionRules.Tiers.GrowthFactor, purchased, quantity);
         }
         if (row.Kind == V15BuildingKind.Civic)
             return ProgressiveConstructionPricing.QuoteNewBuildings(
                 _baseline.Catalog.BuildingsById[row.SourceId].Cost, 1m,
-                V14TierConstructionRules.Candidate.GrowthFactor, purchased, quantity);
+                _constructionRules.Tiers.GrowthFactor, purchased, quantity);
         if (row.Kind == V15BuildingKind.School)
             return ProgressiveConstructionPricing.QuoteNewBuildings(
-                V14SchoolConstructionRules.Candidate.Cost, 1m,
-                V14SchoolConstructionRules.Candidate.GrowthFactor, purchased, quantity);
+                _constructionRules.School.Cost, 1m,
+                _constructionRules.School.GrowthFactor, purchased, quantity);
         return ResourceBundle.Empty;
     }
 

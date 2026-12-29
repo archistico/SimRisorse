@@ -1,3 +1,14 @@
+# RC107 — 29/12/2026 · Curva A attiva nella v15, Industria I per la Zecca Base (CONVALIDATA)
+
+- **Prezzi v15 cambiati (decisione dell'utente):** Curva A per tutti gli edifici acquistabili e la Scuola. Esempi: prima Zecca 3.360 Legno lavorato + 2.560 Pietra (prima 210 + 160); crescita per copia 1,08 (prima 1,15).
+- **La Zecca Base richiede Industria I**; interfaccia, requisiti e albero delle tecnologie lo mostrano.
+- Salvataggi v15 esistenti compatibili (generation 6): edifici e Zecche già posseduti restano utilizzabili, i nuovi acquisti seguono le nuove regole. v14 invariata.
+- Il dettaglio di un edificio segnala quando il prezzo supera la capienza e servono altri Magazzini.
+- `V15EconomyRules` è la fonte unica delle regole economiche; `V15ConstructionPricing` di RC106 diventa `V15ConstructionRules`.
+- `validate.cmd`: **1379/1379 test** (Core 248/248, Application 619/619, Infrastructure 262/262, Desktop 250/250) e gate F1 completo superato; benchmark naturale esteso a 25 campagne. [Risultati](docs/validation/RC107_CURVA_A_ATTIVA.md), [ADR 0118](docs/adr/0118-curva-a-attiva-e-ricerca-zecca-base-v15.md).
+
+---
+
 # RC106 — 29/12/2026 · Curva A in campagna naturale (CONVALIDATA)
 
 - `validate.cmd`: **1370/1370 test** (Core 248/248, Application 613/613, Infrastructure 262/262, Desktop 247/247) e gate F1 completo superato; +10 test Application.

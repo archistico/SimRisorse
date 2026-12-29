@@ -19,12 +19,14 @@ public static class TechnologyPresentation
 
     public static IReadOnlyList<TechnologyUnlockedBuildingRow> BuildingUnlocks(
         IEnumerable<string> largeFamilies, IEnumerable<string> advancedFamilies,
-        Func<string, string> buildingName, string? extraLarge = null, string? extraAdvanced = null)
+        Func<string, string> buildingName, string? extraLarge = null, string? extraAdvanced = null,
+        IEnumerable<string>? baseFamilies = null)
     {
         ArgumentNullException.ThrowIfNull(largeFamilies);
         ArgumentNullException.ThrowIfNull(advancedFamilies);
         ArgumentNullException.ThrowIfNull(buildingName);
         var entries = new List<TechnologyUnlockedBuildingRow>();
+        AddTier(baseFamilies ?? [], null, "Base");
         AddTier(largeFamilies, extraLarge, "Grande");
         AddTier(advancedFamilies, extraAdvanced, "Avanzato");
 

@@ -25,9 +25,9 @@ Municipio fisso; Casa piccola/grande; Magazzino; Caserma; Scuola. Progressi indi
 
 Risorse tradizionali: Tronchi (`logs`), Legno lavorato (`planks`), Pietra (`stone`), Pesce (`fish`), Cibo (`food`), Grano (`grain`), Acqua (`water`), Farina (`flour`), Pane (`bread`), Minerale di ferro (`iron-ore`), Carbone (`coal`), Ferro (`iron`), Minerale d'oro (`gold-ore`), Oro (`gold`), Spade (`swords`), Monete (`coins`). La v14 aggiunge Matite come risorsa di Scuola. La v15 include inoltre stock fisici separati per Bovini, Selvaggina, Carne, Frutta e Verdura, senza duplicare la quantità di Cibo.
 
-## Economia non ribilanciata
+## Economia v15 (RC107)
 
-Prezzi e coefficenti del prototipo sono ancora quelli della v14 / RC68. Come riferimenti diagnostici: prima Zecca circa 210 Legno lavorato + 160 Pietra; primo Tagliapietre 30 + 10; crescita prezzo per acquisto `1,15`; tier `1 / 2,6 / 6,5`; personale previsto dai tier storici `1 / 3 / 10`. I prezzi della Zecca sono **giudicati troppo bassi**. I 10 addetti minimi per Zecca **non sono ancora implementati**. Non trattare questi numeri come obiettivi finali.
+La v15 usa la **Curva A** ([ADR 0118](adr/0118-curva-a-attiva-e-ricerca-zecca-base-v15.md)): prima Zecca 3.360 Legno lavorato + 2.560 Pietra, **solo dopo Industria I**; primo Tagliapietre 30 + 10; Scuola 240 + 160; crescita per copia `1,08`; tier `1 / 2,6 / 6,5`; personale per tier `1 / 3 / 10`. Fonte esatta: `src/SimRisorse.Application/Scenarios/V15EconomyRules.cs`. La v14 conserva i prezzi storici (Zecca 210 + 160, crescita `1,15`). I 10 addetti minimi per Zecca (`MintTen`) sono ancora facoltativi.
 
 ## Non ancora nel gioco
 

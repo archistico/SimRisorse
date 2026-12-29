@@ -1,14 +1,14 @@
-# Roadmap unica — SimRisorse RC106 (convalidata)
+# Roadmap unica — SimRisorse RC107 (convalidata)
 
-**Siamo qui:** RC106 convalidata il 29/12/2026: **1370/1370 test** e gate F1 completo. Il bilanciamento è ora la priorità P1; il salvataggio unico diventa P2 ed è sospeso in attesa della decisione sulle rate.
+**Siamo qui:** RC107 convalidata il 29/12/2026: **1379/1379 test** e gate F1 completo. Il bilanciamento è ora la priorità P1; il salvataggio unico diventa P2 ed è sospeso in attesa della decisione sulle rate.
 
 ## P0 — Validazione e stabilità
 
-**RC106: completata il 29/12/2026.** Per ogni incremento usare solo ` .\validate.cmd ` su Windows; confermare tutti i test, zero errori e gate F1 completo, inclusi screenshot. La pulizia `.local-cache` deve conservare l'ultimo run, anche se fallito. Consegnare sempre ZIP completo senza manifest SHA-256.
+**RC107: completata il 29/12/2026.** Per ogni incremento usare solo ` .\validate.cmd ` su Windows; confermare tutti i test, zero errori e gate F1 completo, inclusi screenshot. La pulizia `.local-cache` deve conservare l'ultimo run, anche se fallito. Consegnare sempre ZIP completo senza manifest SHA-256.
 
 ## P1 — Bilanciamento economico (in corso)
 
-**Fatto (RC106):** Curva A percorribile fino a due Zecche Base da 10 addetti, con partenza nuova e senza materiali regalati; per la Base le rate incidono poco. [risultati RC106](validation/RC106_CURVA_A_NATURALE.md). **Da fare:** **RC107:** misurare con lo stesso runner le Zecche Grande e Avanzata (ricerca Industria I/II, 30 e 100 addetti) con la Curva A, in blocco e a rate. Da lì si decide fra rate e Magazzini di livello superiore. Poi scelta della durata obiettivo e attivazione opt-in, senza cambiare prezzi predefiniti in anticipo.
+**Fatto:** RC106 ha misurato la Curva A in campagna naturale; **RC107 l'ha attivata nella v15** e ha reso Industria I obbligatoria per la Zecca Base, su decisione dell'utente. [risultati RC107](validation/RC107_CURVA_A_ATTIVA.md). **Da fare (RC108):** misurare con lo stesso runner le Zecche Grande e Avanzata (Industria I/II, 30 e 100 addetti) con le regole attive, in blocco e a rate. Da lì si decide fra rate e Magazzini di livello superiore. Poi la scelta su `MintTen` predefinito e un consumo per le Monete.
 
 ## P2 — Salvataggio unico e cantieri (sospeso)
 

@@ -30,7 +30,8 @@ public sealed partial class V15PreviewViewModel : ObservableObject
     private readonly FoodConversionPolicy _depot;
     private readonly MeatChainPolicy _meat;
     private readonly HorticulturePolicy _crops;
-    private readonly FoodIndustryConstructionCatalog _foodCatalog = FoodIndustryConstructionCatalog.Candidate;
+    private readonly FoodIndustryConstructionCatalog _foodCatalog;
+    private readonly V15ConstructionRules _constructionRules;
     private V15FoodIndustryCampaignSession _session;
     private V15BuildingRow? _selectedBuilding;
     private V15BuildingSector _activeBuildingSector = V15BuildingSector.All;
@@ -44,11 +45,14 @@ public sealed partial class V15PreviewViewModel : ObservableObject
     private int _militaryQuantity = 1;
     private int _schoolQuantity = 1;
 
-    public V15PreviewViewModel(GameScenario baseline, V15SqliteFoodSaveStore store,
+    public V15PreviewViewModel(V15EconomyRules economy, V15SqliteFoodSaveStore store,
         SchoolResearchRules school, TechnologyCatalog technologies,
         FoodConversionPolicy depot, MeatChainPolicy meat, HorticulturePolicy crops)
     {
-        _baseline = baseline ?? throw new ArgumentNullException(nameof(baseline));
+        ArgumentNullException.ThrowIfNull(economy);
+        _baseline = economy.Baseline;
+        _foodCatalog = economy.Food;
+        _constructionRules = economy.Construction;
         _store = store ?? throw new ArgumentNullException(nameof(store));
         _school = school ?? throw new ArgumentNullException(nameof(school));
         _technologies = technologies ?? throw new ArgumentNullException(nameof(technologies));
@@ -129,7 +133,7 @@ public sealed partial class V15PreviewViewModel : ObservableObject
 
     public static V15PreviewViewModel CreateForPreview(string savePath)
     {
-        var scenario = CivilGrowthScenario.Create();
+        var economy = V15EconomyRules.Active();
         var school = new SchoolResearchRules("food", ResourceAmount.FromUnits(10m),
             120, 1, 2, 100, pencilsPerStudent: 2);
         var technologies = TechnologyCatalog.ProposedTierTree;
@@ -144,8 +148,8 @@ public sealed partial class V15PreviewViewModel : ObservableObject
             [new("cattle", U(1m), U(2m), 0), new("game", U(1m), U(1m), 1)]);
         var crops = new HorticulturePolicy("water", "vegetables", "fruit",
             new("vegetables", U(2m), U(1m), 0), new("fruit", U(3m), U(1m), 1));
-        var store = new V15SqliteFoodSaveStore(savePath, scenario, school, technologies, depot);
-        return new(scenario, store, school, technologies, depot, meat, crops);
+        var store = new V15SqliteFoodSaveStore(savePath, economy.Baseline, school, technologies, depot);
+        return new(economy, store, school, technologies, depot, meat, crops);
     }
 
     private static ResourceAmount U(decimal units) => ResourceAmount.FromUnits(units);
@@ -154,7 +158,7 @@ public sealed partial class V15PreviewViewModel : ObservableObject
     {
         var checkpoint = V15FoodCampaignCheckpoints.NewCampaign(
             _baseline, _school, _technologies, _depot);
-        return new(checkpoint, _baseline, _school, _technologies, _depot, _foodCatalog);
+        return new(checkpoint, _baseline, _school, _technologies, _depot, _foodCatalog, _constructionRules);
     }
 
     public string DatabasePath => _store.DatabasePath;
@@ -269,16 +273,17 @@ public sealed partial class V15PreviewViewModel : ObservableObject
             if (SelectedTechnology is null ||
                 !_technologies.TryGet(SelectedTechnology.Id, out var technology) ||
                 technology is null || !technology.Available) return [];
-            var native = TieredProductionCatalog.FromCatalog(_baseline.Catalog,
-                V14TierConstructionRules.Candidate.LargeMultiplier,
-                V14TierConstructionRules.Candidate.AdvancedMultiplier)
+            var native = _constructionRules.Families(_baseline.Catalog)
                 .Where(f => f.FamilyId != V15LegacyProducerAdapter.RetiredFamilyId);
             var benefit = TechnologyTierEffects.ForTechnology(SelectedTechnology.Id, native);
+            var baseFamilies = native.Where(f => f.Get(ProductionTier.Base).RequiredTechnologies
+                .Contains(SelectedTechnology.Id)).Select(f => f.FamilyId);
             return TechnologyPresentation.BuildingUnlocks(benefit.LargeFamilies, benefit.AdvancedFamilies,
                 id => id == "food-depot" ? "Deposito alimentare" :
                     _baseline.Catalog.BuildingsById.TryGetValue(id, out var building) ? building.Name : id,
                 extraLarge: SelectedTechnology.Id == "alimentazione-1" ? "food-depot" : null,
-                extraAdvanced: SelectedTechnology.Id == "alimentazione-2" ? "food-depot" : null);
+                extraAdvanced: SelectedTechnology.Id == "alimentazione-2" ? "food-depot" : null,
+                baseFamilies: baseFamilies);
         }
     }
     public bool HasSelectedTechnologyUnlocks => SelectedTechnologyUnlocks.Count > 0;
@@ -360,7 +365,7 @@ public sealed partial class V15PreviewViewModel : ObservableObject
     public UiCommand LoadCommand { get; }
 
     private V15FoodIndustryCampaignSession Trial() => new(_session.Snapshot(), _baseline,
-        _school, _technologies, _depot, _foodCatalog);
+        _school, _technologies, _depot, _foodCatalog, _constructionRules);
 
     private sealed record BuildQuote(bool Unlocked, bool Affordable, ResourceBundle Cost, string Status);
 
@@ -490,7 +495,7 @@ public sealed partial class V15PreviewViewModel : ObservableObject
         try
         {
             var restored = _store.Load();
-            _session = new(restored, _baseline, _school, _technologies, _depot, _foodCatalog);
+            _session = new(restored, _baseline, _school, _technologies, _depot, _foodCatalog, _constructionRules);
             _saveAllowed = true;
             _autoSaveAllowed = true;
             _message = "Partita v15 caricata in pausa.";

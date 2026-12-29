@@ -19,7 +19,7 @@ La **RC77** include una campagna v15 con Deposito alimentare, tier produttivi, S
 ## Obiettivi approvati, parametri in studio
 
 - Progressione **molto più impegnativa**, quasi esponenziale per complessità: la prima Zecca non deve essere accessibile con sole 210 unità Legno lavorato e 160 Pietra.
-- Investimento di una Zecca da confrontare con circa **100–1.000 Tagliapietre base equivalenti**; criterio qualitativo di investimento complessivo, non prezzo definitivo.
+- Prezzi v15: **Curva A approvata e attiva** (ADR 0118); la prima Zecca richiede Industria I, 3.360 Legno lavorato e 2.560 Pietra.
 - **Ogni Zecca necessita di 10 lavoratori per iniziare a produrre**; due Zecche per il pieno regime richiedono 20. Il modello dei tier e la capienza lavoratori vanno adattati e benchmarkati.
 - Prima i benchmark v15 E4a, **poi** proposta quantitativa e implementazione E4b. Evitare softlock dovuti a storage, personale, input e ricerca.
 - Esplorazione distinta dalla conquista; conquista deterministica e inizialmente senza perdite irreversibili; navale e Castello soltanto dopo il consolidamento economico.

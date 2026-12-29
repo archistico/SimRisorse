@@ -4,8 +4,8 @@ using SimRisorse.Application.Benchmarks;
 
 namespace SimRisorse.Simulation;
 
-/// <summary>RC106: natural campaigns paying Curve A, atomically or with mint
-/// instalments, next to the current prices. Never opens or writes a player save.</summary>
+/// <summary>RC106: natural campaigns paying Curve A (the playable v15 rules), atomically or with mint
+/// instalments, next to the historical prices. Never opens or writes a player save.</summary>
 internal static class E4bCurveANaturalCommand
 {
     public static int Run(string[] args)
@@ -38,7 +38,7 @@ internal static class E4bCurveANaturalCommand
                 File.WriteAllText(paths[0], JsonSerializer.Serialize(new
                 {
                     E4bCurveANaturalBenchmark.Version,
-                    ApprovalStatus = "not-approved/not-playable/no-player-save-changes",
+                    ApprovalStatus = "curve-A-and-mint-research-active-in-v15/instalments-not-playable",
                     Runs = runs
                 }, new JsonSerializerOptions { WriteIndented = true }));
                 File.WriteAllText(paths[1], csv);

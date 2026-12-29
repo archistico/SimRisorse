@@ -1,6 +1,6 @@
 # Documentazione SimRisorse — indice unico
 
-**RC106 convalidata (29/12/2026):** 1370/1370 test e gate F1 completo su Windows. Prima campagna naturale con la Curva A pagata davvero, non attiva nel gioco: [risultati](validation/RC106_CURVA_A_NATURALE.md). Baseline precedente RC105 (1360 test). [README principale](../README.md).
+**RC107 convalidata (29/12/2026):** 1379/1379 test e gate F1 completo su Windows. Curva A attiva nella v15 e Industria I richiesta per la Zecca Base: [risultati](validation/RC107_CURVA_A_ATTIVA.md). Baseline precedente RC106 (1370 test). [README principale](../README.md).
 
 | Argomento | Documento unico da consultare |
 | --- | --- |
