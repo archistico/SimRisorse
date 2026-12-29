@@ -32,7 +32,7 @@ La **curva economica A** e il finanziamento progressivo restano **sperimentali**
 .\clean.cmd -CacheOnly  # Facoltativo: elimina le vecchie prove locali, non i pacchetti NuGet
 ```
 
-**L'ultima baseline completamente convalidata è RC105 (1360 test, 29/12/2026).** `validate.cmd` su Windows ha superato **1360 test su 1360** e il gate F1 completo superato (smoke nativo Windows, screenshot, benchmark e audit). Il salvataggio unico generation 7 resta un prototipo non giocabile e il gameplay normale non cambia. Tutte le evidenze dell'ultima esecuzione sono disponibili in `.local-cache/m4/`; `validate.cmd` elimina automaticamente le vecchie cartelle `runs` e `f1-gates`, mantenendo l'ultima esecuzione (anche se fallita). La cache NuGet resta intatta.
+**L'ultima baseline completamente convalidata è RC106 (1370 test, 29/12/2026).** `validate.cmd` su Windows ha superato **1370 test su 1370** e il gate F1 completo superato (smoke nativo Windows, screenshot, benchmark e audit). Il salvataggio unico generation 7 resta un prototipo non giocabile e il gameplay normale non cambia. Tutte le evidenze dell'ultima esecuzione sono disponibili in `.local-cache/m4/`; `validate.cmd` elimina automaticamente le vecchie cartelle `runs` e `f1-gates`, mantenendo l'ultima esecuzione (anche se fallita). La cache NuGet resta intatta.
 
 Il **punteggio delle partite e la classifica locale** saranno sviluppati dopo il consolidamento del gameplay e del bilanciamento. La **classifica online tramite API** è prevista come una delle ultime funzionalità, non in questa release.
 

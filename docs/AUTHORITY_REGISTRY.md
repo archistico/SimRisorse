@@ -1,3 +1,5 @@
+> **RC106 — ADR 0117:** la Curva A è misurata in campagna naturale fino a due Zecche Base; prezzi **non approvati e non attivi**. Priorità al bilanciamento (richiesta dell'utente, 29/12/2026); generation 7 sospesa. [ADR 0117](adr/0117-curva-a-pagata-in-campagna-naturale.md).
+
 > **RC105 convalidata — ADR 0116:** SQLite generation 7 *sperimentale*: tabelle città, finanziamento, ricevute e identità nello stesso file; creazione solo dal ramo autorevole verificato, file finale non autorevole e non apribile nel gioco. [ADR 0116](adr/0116-prototipo-sqlite-generation7-citta-e-cantieri.md).
 
 > **RC104 convalidata con RC105 — ADR 0115:** il preflight della futura migrazione verifica ramo autorevole, identità, ricevute e cantieri pendenti; non crea un salvataggio giocabile unico e non autorizza la Curva A in partita. [ADR 0115](adr/0115-preflight-migrazione-salvataggio-unico-e-conservazione-cantieri.md).
@@ -6,9 +8,9 @@
 
 > **RC102, base storica — ADR 0113:** i compositi registrati hanno un vincolo SQLite persistente che blocca gli accessi diretti ordinari allo stato, alle ricevute e al legame d'autorità. Gli archivi sperimentali mai registrati rimangono scrivibili; questo non è un meccanismo contro la manipolazione intenzionale dello schema o il cambio di host. [ADR 0113](adr/0113-fencing-obbligatorio-scritture-composito-registrato.md).
 
-# Registro unico delle decisioni — RC105
+# Registro unico delle decisioni — RC106
 
-**Baseline RC105:** 1360/1360 test e gate F1 completo confermati su Windows il 29/12/2026; RC96–RC105 convalidate cumulativamente (baseline precedente RC95, 1245 test). La convalida non rende giocabili le funzioni sperimentali. **Dotazione Municipio v15 approvata:** 100 Carbone e 2 Matite alla creazione della nuova partita, nel normale inventario, senza refill ai caricamenti. [ADR 0105](adr/0105-riserva-carbone-municipio-avvio-v15.md).
+**Baseline RC106:** 1370/1370 test e gate F1 completo confermati su Windows il 29/12/2026; baseline precedente RC105 (1360 test). La convalida non rende giocabili le funzioni sperimentali. **Dotazione Municipio v15 approvata:** 100 Carbone e 2 Matite alla creazione della nuova partita, nel normale inventario, senza refill ai caricamenti. [ADR 0105](adr/0105-riserva-carbone-municipio-avvio-v15.md).
 
 **ADR 0106 (solo sperimentale):** il nuovo contenitore SQLite compone in un commit una copia nativa della città v15 e il deposito Curve A, con revisioni e ricevute idempotenti. È un database autonomo **non giocabile**: non autorizza il clock, la costruzione o la modifica del salvataggio normale. [ADR 0106](adr/0106-contenitore-sqlite-composito-v15-finanziamento-isolato.md).
 

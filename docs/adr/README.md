@@ -1,8 +1,10 @@
 # Registro ADR — indice unico delle decisioni
 
-**Stato corrente:** RC105 validata il 29/12/2026 con 1360 test e gate F1 completo su Windows; RC96–RC105 convalidate cumulativamente. Per le regole correnti vedi [AUTHORITY_REGISTRY](../AUTHORITY_REGISTRY.md) e [CURRENT_STATE](../CURRENT_STATE.md). Gli ADR precedenti restano documenti storici.
+**Stato corrente:** RC106 validata il 29/12/2026 con 1370 test e gate F1 completo su Windows. Per le regole correnti vedi [AUTHORITY_REGISTRY](../AUTHORITY_REGISTRY.md) e [CURRENT_STATE](../CURRENT_STATE.md). Gli ADR precedenti restano documenti storici.
 
 ## Tutti gli ADR (dal più recente)
+
+- [ADR 0117 — Curva A pagata in campagna naturale](0117-curva-a-pagata-in-campagna-naturale.md)
 
 - [ADR 0116 — Prototipo SQLite unificato generation 7, non giocabile](0116-prototipo-sqlite-generation7-citta-e-cantieri.md)
 

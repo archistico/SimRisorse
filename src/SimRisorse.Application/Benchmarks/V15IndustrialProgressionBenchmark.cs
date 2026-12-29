@@ -314,9 +314,9 @@ public static class V15IndustrialProgressionBenchmark
         return missing;
     }
 
-    private readonly record struct Attempt(bool Success, bool Terminal, string Failure, ResourceBundle Cost);
+    internal readonly record struct Attempt(bool Success, bool Terminal, string Failure, ResourceBundle Cost);
 
-    private static Attempt Execute(V15FoodIndustryCampaignSession session,
+    internal static Attempt Execute(V15FoodIndustryCampaignSession session,
         SchoolResearchRules school, string action)
     {
         static Attempt Tier(V14TierActionResult result) =>

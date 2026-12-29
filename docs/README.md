@@ -1,6 +1,6 @@
 # Documentazione SimRisorse — indice unico
 
-**RC105 convalidata (29/12/2026):** 1360/1360 test e gate F1 completo su Windows. Include il primo SQLite generation 7 sperimentale con città, cantieri e ricevute (non giocabile). Baseline precedente RC95 (1245 test). [README principale](../README.md).
+**RC106 convalidata (29/12/2026):** 1370/1370 test e gate F1 completo su Windows. Prima campagna naturale con la Curva A pagata davvero, non attiva nel gioco: [risultati](validation/RC106_CURVA_A_NATURALE.md). Baseline precedente RC105 (1360 test). [README principale](../README.md).
 
 | Argomento | Documento unico da consultare |
 | --- | --- |

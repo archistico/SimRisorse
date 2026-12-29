@@ -12,13 +12,6 @@ namespace SimRisorse.Core.Food;
 /// commits only after v15 validates both staff pools and all inventories.</summary>
 public sealed partial class V15FoodIndustryCampaignSession
 {
-    // Reuse the approved policy values but execute civic commands directly against
-    // the v15 checkpoint. No disposable V14CampaignSession is instantiated.
-    private static readonly V14TierConstructionRules V15TierRules = V14TierConstructionRules.Candidate;
-    private static readonly V14SchoolConstructionRules V15SchoolBuilding = new(
-        V14SchoolConstructionRules.Candidate.Cost,
-        V14SchoolConstructionRules.Candidate.GrowthFactor, ["small-house"]);
-
     private void CommitCity(V15CityCampaignSnapshot city) =>
         Commit(_current with { CityCampaign = city });
 

@@ -30,27 +30,30 @@ public sealed partial class V15FoodIndustryCampaignSession
     private readonly TechnologyCatalog _technologies;
     private readonly FoodConversionPolicy _depotPolicy;
     private readonly FoodIndustryConstructionCatalog _catalog;
+    private readonly V15ConstructionPricing _pricing;
     private readonly IReadOnlyDictionary<string, TieredProductionFamily> _nativeFamilies;
     private V15FoodCampaignCheckpoint _current;
 
     public V15FoodIndustryCampaignSession(V15FoodCampaignCheckpoint starting,
         GameScenario baseline, SchoolResearchRules school,
         TechnologyCatalog technologies, FoodConversionPolicy depotPolicy,
-        FoodIndustryConstructionCatalog? catalog = null)
+        FoodIndustryConstructionCatalog? catalog = null,
+        V15ConstructionPricing? pricing = null)
     {
         _baseline = baseline ?? throw new ArgumentNullException(nameof(baseline));
         _school = school ?? throw new ArgumentNullException(nameof(school));
         _technologies = technologies ?? throw new ArgumentNullException(nameof(technologies));
         _depotPolicy = depotPolicy ?? throw new ArgumentNullException(nameof(depotPolicy));
         _catalog = catalog ?? FoodIndustryConstructionCatalog.Candidate;
+        _pricing = pricing ?? V15ConstructionPricing.Current;
         _catalog.ValidateAgainst(_baseline);
         // Preserve the v14 command boundary's technology/cost validation once,
         // but never construct a historical session to perform a v15 action.
         var allFamilies = TieredProductionCatalog.FromCatalog(_baseline.Catalog,
-            V15TierRules.LargeMultiplier, V15TierRules.AdvancedMultiplier);
+            _pricing.Tiers.LargeMultiplier, _pricing.Tiers.AdvancedMultiplier);
         TechnologyTierEffects.ValidateCatalog(_technologies, allFamilies);
-        _baseline.Catalog.ValidateBundle(V15SchoolBuilding.Cost);
-        foreach (var prerequisite in V15SchoolBuilding.Prerequisites)
+        _baseline.Catalog.ValidateBundle(_pricing.School.Cost);
+        foreach (var prerequisite in _pricing.School.Prerequisites)
             if (!_baseline.Catalog.BuildingsById.ContainsKey(prerequisite))
                 throw new ArgumentException($"Unknown school prerequisite: {prerequisite}.", nameof(baseline));
         // Cache the 15 live productive families once, never on each GUI trial.

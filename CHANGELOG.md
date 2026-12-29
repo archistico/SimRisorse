@@ -1,3 +1,13 @@
+# RC106 — 29/12/2026 · Curva A in campagna naturale (CONVALIDATA)
+
+- `validate.cmd`: **1370/1370 test** (Core 248/248, Application 613/613, Infrastructure 262/262, Desktop 247/247) e gate F1 completo superato; +10 test Application.
+- Nuovo `E4bCurveANaturalBenchmark` e CLI `--benchmark-e4b-curve-a-natural`: 15 campagne da partita nuova, senza materiali regalati, fino a due Zecche Base da 10 addetti. Confronto fra prezzi correnti, Curva A in blocco e Curva A a rate.
+- Esito: Curva A percorribile (53m–4h 15m); per la Zecca Base le rate fanno guadagnare 1–9 minuti e 3–4 Magazzini. [Risultati](docs/validation/RC106_CURVA_A_NATURALE.md), [ADR 0117](docs/adr/0117-curva-a-pagata-in-campagna-naturale.md).
+- `V15FoodIndustryCampaignSession` accetta un `V15ConstructionPricing` facoltativo; senza, valgono i prezzi correnti. Prezzi attivi, GUI e salvataggi invariati.
+- Roadmap: bilanciamento prima del salvataggio unico generation 7, ora sospeso.
+
+---
+
 # RC105 — 29/12/2026 · Convalida Windows completa
 
 - `validate.cmd`: compilazione senza errori né avvisi, **1360/1360 test** (Core 248/248, Application 603/603, Infrastructure 262/262, Desktop 247/247) e gate F1 completo superato (smoke nativo Windows, screenshot, benchmark e audit).
